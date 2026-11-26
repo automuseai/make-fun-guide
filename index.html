@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLOATY ($FLOATY) — The Runaway Balloon · Presale on Solana</title>
+<meta name="description" content="FLOATY is the one parade balloon that broke free. Presale on Solana: 1 SOL = 25,000,000 FLOATY, bonuses up to +200%. Closes Nov 30, launches Dec 1.">
+<link rel="icon" href="img/mascot.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="demo-ribbon">⚠️ DEMO PREVIEW — This site is a design demo. The token is not minted yet, the presale is not live, and no funds are being collected. Do not send SOL anywhere.</div>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <img src="img/mascot.webp" alt="FLOATY mascot">
+    <span>FLOATY <em>$FLOATY</em></span>
+  </a>
+  <nav>
+    <a href="#presale">Presale</a>
+    <a href="#lore">Lore</a>
+    <a href="#tokenomics">Tokenomics</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#airdrop">Airdrop</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <span class="badge-demo">DEMO</span>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <img class="hero-img" src="img/hero.webp" alt="FLOATY, a golden star balloon, breaking free above a storm while every other parade balloon lies grounded below">
+  <div class="hero-overlay">
+    <p class="hero-kicker">Presale on Solana · Closes Nov 30 · Launches Dec 1</p>
+    <h1>Every balloon got grounded.<br><span class="gold">One didn't.</span></h1>
+    <p class="hero-sub">The biggest parade of the year. A once-in-a-century storm. A hundred giant balloons told to stay down — and one little golden star that snapped its ropes and took the sky. That balloon is <strong>$FLOATY</strong>.</p>
+    <div class="hero-cta">
+      <a class="btn btn-gold" href="#presale">Join the presale</a>
+      <a class="btn btn-ghost" href="#lore">Read the lore</a>
+    </div>
+    <div class="ca-chip">
+      <span class="ca-label">Contract address</span>
+      <code id="caText">CA: Coming soon (demo)</code>
+      <button class="mini-btn" id="copyCaBtn" type="button">Copy</button>
+    </div>
+    <div class="hero-stats">
+      <div><strong>25M</strong><span>$FLOATY per 1 SOL</span></div>
+      <div><strong>+200%</strong><span>Max bonus</span></div>
+      <div><strong>5B</strong><span>Fixed supply</span></div>
+      <div><strong>0%</strong><span>Tax</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRESALE ============ -->
+<section class="section" id="presale">
+  <p class="section-tag">01 · Presale</p>
+  <h2>Float out before December.</h2>
+  <p class="section-lead">One rate for everyone — and the more SOL you bring, the higher you float. Send from a wallet you control and $FLOATY is delivered back to the very same address. Nothing to claim, nothing to unlock.</p>
+
+  <div class="tier-grid">
+    <div class="tier-card">
+      <span class="tier-amt">0.5 SOL</span>
+      <span class="tier-bonus">+50% bonus</span>
+      <span class="tier-get">You get <strong>18,750,000</strong> $FLOATY</span>
+    </div>
+    <div class="tier-card">
+      <span class="tier-amt">1 SOL</span>
+      <span class="tier-bonus">+100% bonus</span>
+      <span class="tier-get">You get <strong>50,000,000</strong> $FLOATY</span>
+    </div>
+    <div class="tier-card hot">
+      <span class="tier-amt">2 SOL</span>
+      <span class="tier-bonus">+200% bonus</span>
+      <span class="tier-get">You get <strong>150,000,000</strong> $FLOATY</span>
+    </div>
+  </div>
+  <p class="fineprint">Tokens you receive at each tier, bonus included. +200% is the cap — bigger sends keep the +200% rate. Minimum 0.05 SOL, maximum 10 SOL per transaction.</p>
+
+  <div class="presale-panel">
+    <div class="panel-head">
+      <h3>$FLOATY Presale</h3>
+      <span class="live-pill demo">DEMO PREVIEW</span>
+    </div>
+    <p class="panel-sub">Fixed rate · Solana · SPL token</p>
+
+    <div class="progress-row">
+      <span>Allocation sold</span>
+      <span><strong>0%</strong> · Demo data — presale not live yet</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+
+    <div class="countdown" aria-label="Countdown to presale close">
+      <div><span id="cd-days">--</span><label>Days</label></div>
+      <div><span id="cd-hours">--</span><label>Hrs</label></div>
+      <div><span id="cd-mins">--</span><label>Min</label></div>
+      <div><span id="cd-secs">--</span><label>Sec</label></div>
+    </div>
+    <p class="fineprint center">Presale closes Nov 30, 2026 · 23:59 WITA</p>
+
+    <div class="calc">
+      <label for="solInput">You send (SOL)</label>
+      <div class="calc-row">
+        <input id="solInput" type="number" min="0" step="0.01" placeholder="1.00" value="1">
+        <span class="calc-unit">SOL</span>
+      </div>
+      <p class="calc-msg" id="calcMsg"></p>
+      <div class="calc-out">
+        <div><span>Base</span><strong id="calcBase">25,000,000</strong></div>
+        <div><span>Bonus</span><strong id="calcBonus">+100%</strong></div>
+        <div class="total"><span>You receive</span><strong id="calcTotal">50,000,000 $FLOATY</strong></div>
+      </div>
+      <p class="fineprint">1 SOL = 25,000,000 $FLOATY. Calculator shows the bonus tier your amount qualifies for.</p>
+    </div>
+
+    <div class="send-box">
+      <p class="send-title">Send SOL to the presale wallet <span class="badge-demo">DEMO</span></p>
+      <code class="send-addr" id="presaleAddr">PRESALE WALLET — TO BE ANNOUNCED (DEMO)</code>
+      <button class="mini-btn" id="copyAddrBtn" type="button">Copy</button>
+      <ul class="send-notes">
+        <li>Solana network only, from a wallet <strong>you</strong> control — never from an exchange.</li>
+        <li>Tokens are delivered to the sending wallet automatically. Check every character before you send.</li>
+        <li><strong>Demo state:</strong> this wallet is a placeholder. The real address is published here only when the presale goes live.</li>
+      </ul>
+    </div>
+    <p class="fineprint center">Voluntary, irreversible, non-refundable. Not financial advice.</p>
+  </div>
+</section>
+
+<!-- ============ LORE ============ -->
+<section class="section lore" id="lore">
+  <p class="section-tag">02 · Lore</p>
+  <h2>A balloon, a storm, and the open sky.</h2>
+  <p class="section-lead">A story one hundred parades in the making — told here for the first time.</p>
+
+  <div class="lore-grid">
+    <article>
+      <span class="lore-num">I</span>
+      <h3>The morning of the storm</h3>
+      <p>For a hundred years, the big parade had never missed its morning. Then the forecast came in: a storm big enough to swallow the avenue whole. One by one, the giant balloons were ordered down — the whale, the rocket, the dinosaur — until the whole route lay flat under tarps and rain.</p>
+    </article>
+    <article>
+      <span class="lore-num">II</span>
+      <h3>Grounded</h3>
+      <p>Handlers held the ropes and waited for a miracle that the radar refused to promise. In the next city over, they didn't even wait — the parade was cancelled outright. A century of tradition, rained out in a single grey morning. Every balloon accepted it. Every balloon but one.</p>
+    </article>
+    <article>
+      <span class="lore-num">III</span>
+      <h3>The snap</h3>
+      <p>Floaty was the smallest balloon on the route — a golden star nobody had bet on. When the gust hit, the others pressed flatter against the asphalt. Floaty leaned <em>into</em> it. One rope popped. Then another. Then the crowd gasped as the last tether snapped like a guitar string — and Floaty was gone, climbing straight through the storm.</p>
+    </article>
+    <article>
+      <span class="lore-num">IV</span>
+      <h3>The sky is bigger up here</h3>
+      <p>Above the clouds there was no storm at all — just sunrise, confetti-colored light, and the whole world laid out below. Floaty still carries that broken rope, a reminder: the ground is a suggestion, not a rule. On December 1, Floaty lands — on Solana, for everyone who ever got told to stay down.</p>
+    </article>
+  </div>
+  <img class="lore-img" src="img/mascot.webp" alt="FLOATY holding its broken tether above the clouds">
+</section>
+
+<!-- ============ TOKENOMICS ============ -->
+<section class="section" id="tokenomics">
+  <p class="section-tag">03 · Tokenomics</p>
+  <h2>Five billion balloons. One sky.</h2>
+
+  <div class="tok-grid">
+    <div class="tok-row"><span class="tok-name">Presale</span><div class="tok-bar"><div style="width:50%"></div></div><span class="tok-val">50% · 2,500,000,000</span></div>
+    <div class="tok-row"><span class="tok-name">Airdrop</span><div class="tok-bar"><div style="width:20%"></div></div><span class="tok-val">20% · 1,000,000,000</span></div>
+    <div class="tok-row"><span class="tok-name">Liquidity pool</span><div class="tok-bar"><div style="width:20%"></div></div><span class="tok-val">20% · 1,000,000,000</span></div>
+    <div class="tok-row"><span class="tok-name">Team</span><div class="tok-bar"><div style="width:10%"></div></div><span class="tok-val">10% · 500,000,000</span></div>
+  </div>
+
+  <div class="tok-facts">
+    <div><strong>Network</strong><span>Solana (SPL)</span></div>
+    <div><strong>Supply</strong><span>5,000,000,000 · fixed</span></div>
+    <div><strong>Tax</strong><span>0% buy / 0% sell</span></div>
+    <div><strong>Contract</strong><span id="tokCa">Coming soon (demo)</span></div>
+  </div>
+  <p class="fineprint">The address shown here after launch is the token contract — never send SOL to it. Presale SOL goes only to the presale wallet in the panel above. Anyone DMing you a different address is a scammer.</p>
+</section>
+
+<!-- ============ ROADMAP ============ -->
+<section class="section" id="roadmap">
+  <p class="section-tag">04 · Roadmap</p>
+  <h2>From the wet asphalt to the open sky.</h2>
+  <ol class="roadmap">
+    <li class="done">
+      <span class="rm-date">Now</span>
+      <h3>The grounded parade</h3>
+      <p>Brand, lore, mascot and community. Presale system built and demoed — the exact page you're reading.</p>
+    </li>
+    <li class="now">
+      <span class="rm-date">Nov 27 – 30</span>
+      <h3>Public presale</h3>
+      <p>2.5B $FLOATY at 25M per SOL, bonuses up to +200%. Token minted, presale wallet published, deliveries automatic. Airdrop list open.</p>
+    </li>
+    <li>
+      <span class="rm-date">Nov 30</span>
+      <h3>Presale closes</h3>
+      <p>Final allocations delivered to buyers' wallets. Airdrop snapshot taken.</p>
+    </li>
+    <li>
+      <span class="rm-date">Dec 1</span>
+      <h3>Out of the storm</h3>
+      <p>Launch on Solana DEXes. 20% liquidity pool added, airdrop distributed to the pond.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ AIRDROP ============ -->
+<section class="section" id="airdrop">
+  <p class="section-tag">05 · Airdrop · 1,000,000,000 $FLOATY</p>
+  <h2>20% of supply for the pond.</h2>
+  <ol class="airdrop-steps">
+    <li><strong>Follow</strong> the official FLOATY account on X <span class="fineprint">(handle announced at presale launch — demo placeholder)</span></li>
+    <li><strong>Repost</strong> the pinned post</li>
+    <li><strong>Reply</strong> with your Solana wallet address</li>
+  </ol>
+  <p class="fineprint">Airdrops never require sending funds or connecting your wallet to another site. Ignore anyone who says otherwise. Snapshot at presale close (Nov 30); distribution at launch (Dec 1).</p>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section" id="faq">
+  <p class="section-tag">06 · FAQ</p>
+  <h2>Before you float.</h2>
+  <div class="faq-list">
+    <details>
+      <summary>What is $FLOATY?</summary>
+      <p>A memecoin on Solana built on a true story: the year the storm grounded every giant parade balloon for the first time in a century — except one. 5,000,000,000 fixed supply. Presale now (demo preview), launch on December 1. FLOATY is a community meme project and is not affiliated with any parade, broadcaster, or department store.</p>
+    </details>
+    <details>
+      <summary>How many tokens do I get?</summary>
+      <p>1 SOL = 25,000,000 $FLOATY. From 0.5 SOL you get +50% extra tokens, from 1 SOL +100%, and from 2 SOL +200% (the maximum). Example: 2 SOL = 50M base + 100M bonus = 150M $FLOATY. Minimum 0.05 SOL, maximum 10 SOL per transaction.</p>
+    </details>
+    <details>
+      <summary>When and where do tokens arrive?</summary>
+      <p>In the exact wallet the SOL came from, delivered automatically by the presale system as payments confirm (final allocations settle before trading opens on Dec 1). Nothing to claim. That is why exchange accounts don't work — use Phantom, Solflare, Backpack or any self-custody Solana wallet.</p>
+    </details>
+    <details>
+      <summary>Which network?</summary>
+      <p>Solana only. SOL sent on any other network cannot be credited.</p>
+    </details>
+    <details>
+      <summary>Is this presale live right now?</summary>
+      <p>No — this page is a demo preview. The token has not been minted yet and the presale wallet shown is a placeholder. When the presale goes live, this banner comes down and the real contract address and presale wallet appear here. Never send funds to an address you saw anywhere else.</p>
+    </details>
+    <details>
+      <summary>Is this site safe?</summary>
+      <p>The presale never asks for a seed phrase and never requests token approvals. The only action is a plain SOL transfer to the presale address, which you see and confirm yourself in your own wallet. We will never DM you first.</p>
+    </details>
+    <details>
+      <summary>Refunds?</summary>
+      <p>No. On-chain transfers are irreversible. $FLOATY is a memecoin — it can go to zero. Only send what you can afford to lose, and always do your own research.</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <img src="img/mascot.webp" alt="">
+  <p><strong>FLOATY — The Runaway Balloon</strong></p>
+  <p class="fineprint">Demo preview site. Not financial advice. FLOATY is an independent meme project, not affiliated with any parade organizer. © 2026 FLOATY.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
