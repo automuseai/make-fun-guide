@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURIX Exchange — Community Airdrop Live</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html">AURIX<span>.</span></a>
+    <nav>
+      <a href="#markets">Markets</a>
+      <a href="#airdrop" class="on">Airdrop</a>
+      <a href="presale.html">Presale</a>
+      <a href="#tokenomics">Tokenomics</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+    <div class="sp"></div>
+    <a class="btn ghost" href="#airdrop">Sign in</a>
+    <a class="btn" href="#airdrop">Join Airdrop</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="demo-note"><b>DEMO PREVIEW</b> — This is a front-end preview. Trading, deposits and withdrawals are not live yet. No funds are collected on this page. Never send crypto to claim the airdrop.</div>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <span class="badge live">PHASE 1 · COMMUNITY AIRDROP LIVE</span>
+    <h1>The exchange that starts<br>with its <em>community</em>.</h1>
+    <p>AURIX is a new crypto exchange launching community-first: earn AURIX Points in the airdrop phase now, convert them at TGE, and get early access to the $AURX presale before trading opens.</p>
+    <a class="btn" href="#airdrop">Start earning points</a>
+    <a class="btn ghost" href="presale.html" style="margin-left:8px">View presale (Phase 2)</a>
+    <div class="stats">
+      <div class="stat"><b>5,000,000</b><span>$AURX airdrop pool (5% of supply)</span></div>
+      <div class="stat"><b id="statUsers">0</b><span>Registered participants (demo)</span></div>
+      <div class="stat"><b>100,000,000</b><span>Total $AURX supply, fixed</span></div>
+      <div class="stat"><b>Phase 2</b><span>Presale opens after airdrop ends</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="markets">
+  <div class="wrap">
+    <h2>Markets preview</h2>
+    <p class="sub">Spot trading opens in Phase 3. Prices below are demo data for layout purposes.</p>
+    <div class="card">
+      <table>
+        <tr><th>Pair</th><th>Price</th><th>24h %</th><th>24h Volume</th></tr>
+        <tr><td><b>BTC</b> / USDT</td><td>$97,240</td><td class="up">+2.4%</td><td>$812M</td></tr>
+        <tr><td><b>ETH</b> / USDT</td><td>$3,412</td><td class="up">+1.8%</td><td>$396M</td></tr>
+        <tr><td><b>SOL</b> / USDT</td><td>$214.60</td><td class="down">−0.9%</td><td>$188M</td></tr>
+        <tr><td><b>BNB</b> / USDT</td><td>$692.15</td><td class="up">+0.6%</td><td>$94M</td></tr>
+        <tr><td><b>AURX</b> / USDT</td><td colspan="3" style="color:var(--mut)">Listing at TGE — presale price $0.065 · planned listing $0.12</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="airdrop">
+  <div class="wrap">
+    <h2>Community Airdrop — Phase 1</h2>
+    <p class="sub">Complete tasks, earn AURIX Points, and invite friends. Points convert to $AURX at TGE from the 5,000,000 $AURX airdrop pool, pro-rata to your share of total points. No deposit, no purchase — ever.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>1 · Register</h3>
+        <label>Email address</label>
+        <input type="email" id="email" placeholder="you@example.com">
+        <label>Referral code (optional)</label>
+        <input type="text" id="refcode" placeholder="e.g. AURIX-XXXXXX">
+        <p style="margin-top:14px"><button class="btn" id="btnRegister">Register &amp; claim 100 points</button></p>
+        <p id="regMsg" style="color:var(--mut);font-size:14px;margin-top:8px"></p>
+        <h3 style="margin-top:26px">Your balance</h3>
+        <div class="big-points"><span id="points">0</span> pts</div>
+        <label>Your referral link</label>
+        <input type="text" id="myRef" readonly value="Register first to get your link">
+        <p style="margin-top:10px"><button class="btn ghost" id="btnCopy">Copy link</button></p>
+      </div>
+      <div class="card">
+        <h3>2 · Complete tasks</h3>
+        <div id="taskList"></div>
+        <p style="color:var(--mut);font-size:13px;margin-top:12px">Tasks are verified before points are credited on the live version. Demo: buttons mark tasks complete locally.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tokenomics">
+  <div class="wrap">
+    <h2>$AURX token allocation</h2>
+    <p class="sub">Total supply 100,000,000 AURX on BNB Smart Chain. Private Sale, Marketing and Team release gradually over 5 years; the 10-Year Lock is held inside the token contract.</p>
+    <div class="alloc">
+      <div><b>50M · 50%</b><br><span style="color:var(--mut)">10-Year Lock</span></div>
+      <div><b>15M · 15%</b><br><span style="color:var(--mut)">Presale (Phase 2)</span></div>
+      <div><b>10M · 10%</b><br><span style="color:var(--mut)">CEX Listing</span></div>
+      <div><b>7M · 7%</b><br><span style="color:var(--mut)">Private Sale</span></div>
+      <div><b>7M · 7%</b><br><span style="color:var(--mut)">Marketing</span></div>
+      <div><b>6M · 6%</b><br><span style="color:var(--mut)">Team</span></div>
+      <div><b>5M · 5%</b><br><span style="color:var(--mut)">Airdrop &amp; community (Phase 1)</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="wrap">
+    <h2>Roadmap</h2>
+    <p class="sub">Community first, token sale second, trading third.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Phase 1 — Airdrop (now)</h3><p style="color:var(--mut)">Registrations, tasks and referrals. Points accumulate toward the 5M $AURX pool.</p></div>
+      <div class="step"><div class="n">2</div><h3>Phase 2 — Presale</h3><p style="color:var(--mut)">15M $AURX at $0.065, 100% unlocked at TGE. Opens once the airdrop community target is reached.</p></div>
+      <div class="step"><div class="n">3</div><h3>Phase 3 — Trading</h3><p style="color:var(--mut)">Spot markets open, $AURX lists at $0.12 target, airdrop points convert and become claimable.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    AURIX Exchange — front-end preview. Trading and wallet services are not yet available. $AURX is not listed and has no market price until TGE. This page is a demo; figures shown are planned parameters, not an offer. Always DYOR.
+  </div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

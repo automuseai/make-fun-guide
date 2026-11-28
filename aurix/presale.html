@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURX Presale | AURIX Exchange</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html">AURIX<span>.</span></a>
+    <nav>
+      <a href="index.html#markets">Markets</a>
+      <a href="index.html#airdrop">Airdrop</a>
+      <a href="presale.html" class="on">Presale</a>
+      <a href="index.html#tokenomics">Tokenomics</a>
+      <a href="index.html#roadmap">Roadmap</a>
+    </nav>
+    <div class="sp"></div>
+    <a class="btn" href="index.html#airdrop">Join Airdrop</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="demo-note"><b>DEMO PREVIEW</b> — The presale is NOT open. It starts in Phase 2, after the community airdrop. Do not send any funds anywhere to "reserve" a spot.</div>
+
+  <section style="padding-top:26px">
+    <span class="badge soon">PHASE 2 · OPENS AFTER AIRDROP</span>
+    <h2 style="margin-top:12px">AURX Presale</h2>
+    <p class="sub">Buy AURX, the AURIX Exchange ecosystem token, at the fixed presale price — once Phase 2 opens.</p>
+    <div class="stats">
+      <div class="stat"><b>$0.065</b><span>Sale price</span></div>
+      <div class="stat"><b>$0.12</b><span>Planned listing price</span></div>
+      <div class="stat"><b>15%</b><span>Share of supply (15M AURX)</span></div>
+      <div class="stat"><b>100%</b><span>Unlock at TGE</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Sale progress</h3>
+        <div class="progress"><i id="saleBar"></i></div>
+        <table style="margin-top:10px">
+          <tr><td style="color:var(--mut)">Sold</td><td style="text-align:right">—</td></tr>
+          <tr><td style="color:var(--mut)">Remaining</td><td style="text-align:right">15,000,000 AURX</td></tr>
+          <tr><td style="color:var(--mut)">Raised</td><td style="text-align:right">—</td></tr>
+          <tr><td style="color:var(--mut)">Buyers</td><td style="text-align:right">—</td></tr>
+        </table>
+        <h3 style="margin-top:22px">Token allocation</h3>
+        <p style="color:var(--mut);font-size:14px">Total supply 100,000,000 AURX. Presale 15M · 10-Year Lock 50M · CEX Listing 10M · Private Sale 7M · Marketing 7M · Team 6M · Airdrop &amp; community 5M.</p>
+      </div>
+
+      <div class="card lock">
+        <h3>Buy AURX</h3>
+        <label>You pay (USDT)</label>
+        <input type="number" id="payAmt" placeholder="0.00" min="0">
+        <label>You receive (AURX)</label>
+        <input type="text" id="recvAmt" readonly value="0">
+        <table style="margin-top:10px">
+          <tr><td style="color:var(--mut)">Rate</td><td style="text-align:right">1 USDT ≈ 15.38 AURX</td></tr>
+          <tr><td style="color:var(--mut)">Limits</td><td style="text-align:right">Announced at Phase 2 open</td></tr>
+        </table>
+        <p style="margin-top:16px"><button class="btn" disabled>Buy AURX</button></p>
+        <div class="veil">
+          <span class="badge soon">COMING IN PHASE 2</span>
+          <p style="color:var(--mut);max-width:340px">The presale opens after the Phase 1 airdrop reaches its community target. Join the airdrop now to be first in line.</p>
+          <a class="btn" href="index.html#airdrop">Join the airdrop</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps" style="margin-top:18px">
+      <div class="step"><h3>Instant delivery</h3><p style="color:var(--mut)">AURX is added to your AURIX balance the moment your purchase completes.</p></div>
+      <div class="step"><h3>Pay with your coins</h3><p style="color:var(--mut)">Use USDT or any supported coin from your Spot wallet.</p></div>
+      <div class="step"><h3>Fully unlocked</h3><p style="color:var(--mut)">Presale AURX is 100% unlocked at TGE on BNB Smart Chain.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">AURIX Exchange · Token Presale — front-end preview. The presale has not started; no purchases are possible or accepted on this page.</div>
+</footer>
+<script>
+  var RATE = 15.38;
+  var pay = document.getElementById('payAmt'), recv = document.getElementById('recvAmt');
+  pay.addEventListener('input', function(){
+    var v = parseFloat(pay.value || '0');
+    recv.value = isNaN(v) ? '0' : (v * RATE).toLocaleString('en-US', {maximumFractionDigits: 2});
+  });
+</script>
+</body>
+</html>
