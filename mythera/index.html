@@ -154,9 +154,11 @@
   .viewnav{display:flex; gap:8px; margin:12px 12px 0;}
   .viewnav .btn{flex:1;}
   #scene{position:relative; height:300px; border-radius:12px; overflow:hidden; border:1px solid var(--line);
-    background:linear-gradient(180deg, var(--sky1,#79c7e3) 0%, var(--sky2,#fdeec9) 72%, var(--sky2,#fdeec9) 100%);}
-  #farLayer{position:absolute; left:0; right:0; bottom:54px; height:112px; background-repeat:repeat-x; background-size:230px 112px; opacity:.8;
-    background-image:radial-gradient(circle at 34px 112px, var(--far,#7fae6d) 66px, rgba(0,0,0,0) 68px), radial-gradient(circle at 158px 112px, var(--far,#7fae6d) 92px, rgba(0,0,0,0) 94px);}
+    background:linear-gradient(180deg, var(--sky1,#79c7e3) 0%, var(--sky2,#fdeec9) 72%, var(--sky2,#fdeec9) 100%);
+    transition:height .45s ease;}
+  #scene.battle{height:392px;}
+  #bgLayer{position:absolute; inset:0; background-repeat:repeat-x; background-size:auto 100%; background-position:0 0; z-index:0;}
+  #farLayer{display:none;}
   #groundLayer{position:absolute; left:0; right:0; bottom:0; height:64px; background-color:var(--ground,#59803f);
     background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 26px, rgba(0,0,0,0) 26px 52px);}
   #pathLayer{position:absolute; left:0; right:0; bottom:15px; height:23px; background-color:var(--path,#c9ae7c);
@@ -164,9 +166,9 @@
     box-shadow:0 -2px 0 rgba(0,0,0,.12), 0 2px 0 rgba(0,0,0,.16);}
   .scenelayer{position:absolute; inset:0; pointer-events:none;}
   .scitem{position:absolute; pointer-events:none;}
-  .char,.npc,.echar{position:absolute; bottom:23px; width:44px; margin-left:-22px; text-align:center; transition:opacity .45s ease;}
-  .echar{pointer-events:auto; cursor:pointer;}
-  .echar.boss{width:76px; margin-left:-38px;}
+  .char,.npc,.echar{position:absolute; bottom:23px; width:64px; margin-left:-32px; text-align:center; transition:opacity .45s ease; z-index:5;}
+  .echar{pointer-events:auto; cursor:pointer; width:76px; margin-left:-38px;}
+  .echar.boss{width:150px; margin-left:-75px;}
   .npcmon{cursor:default;}
   .ctag,.etag{position:absolute; left:50%; transform:translateX(-50%); top:-25px; font-size:9px; line-height:1.5; background:rgba(5,3,10,.62); color:#fff; padding:1px 6px; border-radius:8px; white-space:nowrap; z-index:6;}
   .etag{color:#ffd9d0;}
@@ -176,38 +178,81 @@
   .chp i{background:#57c46a;}
   .ehp i{background:#e05d5d;}
   .echar.boss .ehp{width:64px; height:7px;}
-  .spr{position:relative; width:30px; height:48px; margin:3px auto 0; transition:transform .13s ease;}
-  .spr-head{width:15px; height:15px; border-radius:50%; margin:0 auto; border:2px solid rgba(0,0,0,.25);}
-  .spr-body{width:20px; height:19px; border-radius:7px 7px 5px 5px; margin:1px auto 0; border:2px solid rgba(0,0,0,.22);}
-  .spr-leg{position:absolute; bottom:0; width:6px; height:11px; border-radius:3px; background:#38304a; transform-origin:50% 0;}
-  .spr-leg.l1{left:8px;} .spr-leg.l2{right:8px;}
-  .spr-wep{position:absolute; right:-7px; top:15px; width:4px; height:16px; border-radius:2px; background:#cfd6e4; transform:rotate(24deg);}
-  #scene.walking .spr{animation:bob .34s ease-in-out infinite alternate;}
-  #scene.walking .spr-leg.l1{animation:swing .34s ease-in-out infinite alternate;}
-  #scene.walking .spr-leg.l2{animation:swing .34s ease-in-out infinite alternate-reverse;}
-  @keyframes bob{from{transform:translateY(0);} to{transform:translateY(-3px);}}
-  @keyframes swing{from{transform:rotate(16deg);} to{transform:rotate(-16deg);}}
-  .spr.lunge{transform:translateX(15px) scale(1.07);}
+  /* --- generated pixel-art sprites (v4) --- */
+  .spr{position:relative; margin:3px auto 0; transition:transform .13s ease; display:flex; justify-content:center;}
+  .sprimg{height:92px; width:auto; display:block; image-rendering:auto; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); transition:height .45s ease;}
+  .npc .sprimg{height:80px;}
+  #scene.battle .char .sprimg{height:178px;}
+  #scene.walking .sprimg{animation:bob .34s ease-in-out infinite alternate;}
+  @keyframes bob{from{transform:translateY(0);} to{transform:translateY(-4px);}}
+  .spr.lunge{transform:translateX(16px) scale(1.06);}
   .spr.hit{filter:brightness(2.4) saturate(.3);}
   .char.down{opacity:.45; filter:grayscale(1);}
-  .char.down .spr{transform:rotate(90deg);}
-  .mon{position:relative; margin:3px auto 0; transition:transform .13s ease;}
+  .char.down .spr{transform:rotate(90deg); transform-origin:50% 90%;}
+  .mon{position:relative; margin:3px auto 0; transition:transform .13s ease; display:flex; justify-content:center;}
+  .monimg{height:82px; width:auto; display:block; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); animation:squash 1.6s ease-in-out infinite alternate; transform-origin:50% 100%; transition:height .45s ease;}
+  #scene.battle .monimg{height:138px;}
+  #scene.battle .echar.boss .monimg{height:252px;}
+  .echar.boss .monimg{height:158px;}
   .mon.lunge{transform:translateX(-14px);}
-  .mon-body{position:relative; border:2px solid rgba(0,0,0,.25); animation:squash 1.6s ease-in-out infinite alternate; transform-origin:50% 100%;}
-  @keyframes squash{from{transform:scaleY(1);} to{transform:scaleY(.92);}}
+  @keyframes squash{from{transform:scaleY(1);} to{transform:scaleY(.965);}}
   .mon.hit{filter:brightness(2.4) saturate(.3);}
-  .mon-eye{position:absolute; top:36%; width:6px; height:7px; border-radius:50%; background:#fff;}
-  .mon-pupil{width:3px; height:3px; border-radius:50%; background:#14101f; margin:2px auto 0;}
-  .mon-wing{position:absolute; top:3px; width:15px; height:11px; border-radius:50%; opacity:.85; animation:flap .3s ease-in-out infinite alternate;}
-  @keyframes flap{from{transform:rotate(16deg);} to{transform:rotate(-18deg);}}
   .echar.dying,.npcmon.dying{opacity:0;}
+  /* --- battle presentation (v4) --- */
+  #battleUI{position:absolute; top:0; left:0; right:0; z-index:26; pointer-events:none; display:none;}
+  #scene.battle #battleUI{display:block;}
+  #battleTop{display:flex; align-items:center; justify-content:center; gap:10px; padding:7px 8px 0; font-weight:800; font-size:14px; color:#fff; text-shadow:0 2px 5px rgba(0,0,0,.8);}
+  #waveTxt{letter-spacing:.5px;}
+  #battleTimer{font-variant-numeric:tabular-nums; color:var(--gold2);}
+  #autoBtn{pointer-events:auto; margin-left:auto; background:rgba(20,14,36,.78); color:#cfd6ff; border:1px solid var(--line); border-radius:14px; font-size:11px; font-weight:800; padding:4px 10px; cursor:pointer;}
+  #autoBtn.on{color:#0e2a12; background:linear-gradient(180deg,#8fe388,#57c46a); border-color:#57c46a;}
+  #bossBar{display:none; margin:6px 10px 0; background:rgba(10,6,20,.66); border:1px solid rgba(255,120,90,.55); border-radius:9px; padding:5px 9px 7px;}
+  #bossName{font-size:12px; font-weight:800; color:#ffb0a0; text-shadow:0 1px 3px #000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #bossBar .bar{height:9px; margin-top:3px;}
+  #bossHpFill{background:linear-gradient(90deg,#e0342b,#ff7a3d); display:block; height:100%; border-radius:3px; transition:width .18s ease;}
+  #portraits{position:absolute; left:6px; bottom:52px; z-index:27; display:none; gap:6px;}
+  #scene.battle #portraits{display:flex;}
+  .pchip{width:56px; background:rgba(12,8,24,.82); border:1px solid var(--line); border-radius:10px; padding:4px 4px 5px; text-align:center; cursor:pointer; position:relative; overflow:hidden;}
+  .pchip img{height:38px; width:auto; display:block; margin:0 auto;}
+  .pchip .pname{font-size:8.5px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px;}
+  .pchip .php{height:4px; background:rgba(0,0,0,.6); border-radius:2px; overflow:hidden; margin-top:2px;}
+  .pchip .php i{display:block; height:100%; background:#57c46a;}
+  .pchip .pskill{font-size:8px; color:var(--gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;}
+  .pchip .cdov{position:absolute; left:0; right:0; bottom:0; background:rgba(4,2,10,.62); pointer-events:none;}
+  .pchip.ready{border-color:var(--gold); box-shadow:0 0 10px rgba(232,179,75,.85); animation:readyPulse .7s ease-in-out infinite alternate;}
+  .pchip.dead{opacity:.4; filter:grayscale(1);}
+  @keyframes readyPulse{from{box-shadow:0 0 5px rgba(232,179,75,.5);} to{box-shadow:0 0 14px rgba(232,179,75,1);}}
+  #combatLog{position:absolute; left:0; right:0; bottom:0; z-index:26; display:none; padding:4px 10px 6px; background:linear-gradient(180deg, rgba(5,3,10,0), rgba(5,3,10,.78) 30%); font-size:11.5px; line-height:1.5; color:#e8e2ff; text-shadow:0 1px 3px #000; pointer-events:none; min-height:44px;}
+  #scene.battle #combatLog{display:block;}
+  #combatLog .lg-skill{color:#ffd34d;}
+  #combatLog .lg-boss{color:#ff9a86;}
+  #combatLog .lg-win{color:#8fe388;}
+  #victoryBanner{position:absolute; inset:0; z-index:40; display:none; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(ellipse at center, rgba(20,12,0,.25), rgba(5,3,10,.72)); text-align:center; pointer-events:none;}
+  #victoryBanner.show{display:flex;}
+  .vb-title{font-size:42px; font-weight:900; letter-spacing:3px; color:var(--gold2); text-shadow:0 0 24px rgba(232,179,75,.9), 0 3px 0 #7a5410, 0 6px 14px rgba(0,0,0,.8); animation:vbIn .45s cubic-bezier(.2,1.6,.4,1);}
+  .vb-sub{font-size:15px; font-weight:800; color:#ffb0a0; letter-spacing:1.5px; margin-top:2px; text-shadow:0 2px 6px #000;}
+  .vb-loot{font-size:17px; font-weight:800; color:#fff; margin-top:10px; background:rgba(10,6,20,.72); border:1px solid var(--gold); border-radius:12px; padding:7px 16px;}
+  @keyframes vbIn{from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;}}
+  /* --- skill fx (v4) --- */
+  #scene.shake{animation:shakeA .32s linear;}
+  @keyframes shakeA{0%,100%{transform:translate(0,0);} 20%{transform:translate(-5px,2px);} 40%{transform:translate(5px,-2px);} 60%{transform:translate(-4px,-1px);} 80%{transform:translate(4px,1px);}}
+  .ptcl{position:absolute; border-radius:50%; pointer-events:none; z-index:31;}
+  .fxarrow{position:absolute; width:3px; height:17px; background:linear-gradient(180deg,#fff6cf,#e8b34b); border-radius:2px; pointer-events:none; z-index:31; box-shadow:0 0 5px rgba(255,210,90,.9);}
+  .fxarrow:before{content:""; position:absolute; top:-6px; left:-2.5px; border-left:4px solid transparent; border-right:4px solid transparent; border-bottom:7px solid #ffe9a8;}
+  .fxmeteor{position:absolute; width:36px; height:36px; border-radius:50%; background:radial-gradient(circle at 38% 38%, #fff3b0, #ffb03a 45%, #e05d1f 75%, rgba(224,93,31,0)); pointer-events:none; z-index:31; box-shadow:0 0 26px 10px rgba(255,140,40,.55);}
+  .fxslash{position:absolute; width:74px; height:9px; border-radius:5px; background:linear-gradient(90deg, rgba(160,80,255,0), #c07dff 30%, #fff 50%, #c07dff 70%, rgba(160,80,255,0)); transform:rotate(-32deg); pointer-events:none; z-index:31; box-shadow:0 0 14px rgba(170,90,255,.9);}
+  .fxbolt{position:absolute; width:16px; height:64px; background:linear-gradient(180deg,#fffbe0,#ffd34d); clip-path:polygon(55% 0, 100% 0, 62% 38%, 96% 38%, 30% 100%, 44% 55%, 8% 55%); pointer-events:none; z-index:31; filter:drop-shadow(0 0 7px rgba(255,215,80,.95));}
+  .fxbeam{position:absolute; width:26px; background:linear-gradient(180deg, rgba(255,230,150,0), rgba(255,230,150,.75), rgba(255,230,150,0)); pointer-events:none; z-index:29; border-radius:12px; filter:blur(1px);}
+  .dmgf.skill{color:#c99aff; font-size:17px;}
+  .dmgf.bigcrit{color:#ffd34d; font-size:23px; letter-spacing:.5px;}
   .dmgf{position:absolute; font-weight:800; font-size:15px; color:#fff; text-shadow:0 2px 5px rgba(0,0,0,.85); animation:dmgup .95s ease-out forwards; pointer-events:none; z-index:30; transform:translateX(-50%); white-space:nowrap;}
   .dmgf.crit{color:#ffd34d; font-size:19px;}
   .dmgf.hurt{color:#ff8a7a;}
   .dmgf.loot{color:var(--gold2); font-size:13px;}
   .dmgf.heal{color:#7de08a;}
   @keyframes dmgup{from{opacity:1; margin-top:0;} to{opacity:0; margin-top:-52px;}}
-  #enrageWrap{position:absolute; top:8px; left:50%; transform:translateX(-50%); width:72%; display:none; text-align:center; z-index:25;}
+  #enrageWrap{position:absolute; top:98px; left:50%; transform:translateX(-50%); width:72%; display:none; text-align:center; z-index:25;}
+  #groundLayer,#pathLayer,#midLayer,#groundFxLayer{display:none;}
   #enrageTxt{font-size:12px; font-weight:800; color:#ffb0a0; text-shadow:0 1px 4px #000; margin-bottom:3px;}
   #enrageWrap .bar{background:rgba(0,0,0,.5); margin-top:0;}
   #enrageWrap .bar i{background:linear-gradient(90deg,#e05d5d,#ff9a3d);}
@@ -259,6 +304,7 @@
   </div>
   <div class="bar" style="margin:6px 0 10px;"><i id="zoneBar" style="width:0%"></i></div>
   <div id="scene">
+    <div id="bgLayer"></div>
     <div id="farLayer"></div>
     <div id="groundLayer"></div>
     <div id="pathLayer"></div>
@@ -268,6 +314,13 @@
     <div class="scenelayer" id="charLayer"></div>
     <div class="scenelayer" id="enemyLayer" style="pointer-events:none;"></div>
     <div id="enrageWrap"><div id="enrageTxt">👹 ENRAGE 60s</div><div class="bar"><i id="enrageBar" style="width:100%"></i></div></div>
+    <div id="battleUI">
+      <div id="battleTop"><span id="waveTxt">Wave 1</span><span id="battleTimer">0:00</span><button id="autoBtn" class="on">AUTO ⚔️ ON</button></div>
+      <div id="bossBar"><div id="bossName">Boss</div><div class="bar"><i id="bossHpFill" style="width:100%"></i></div></div>
+    </div>
+    <div id="portraits"></div>
+    <div id="combatLog"></div>
+    <div id="victoryBanner"><div class="vb-title">⚔️ VICTORY ⚔️</div><div class="vb-sub" id="vbSub">Boss DEFEATED</div><div class="vb-loot" id="vbLoot"></div></div>
     <div class="scenelayer" id="fxLayer"></div>
   </div>
   <div id="worldStatus">🚶 Walking…</div>
@@ -284,44 +337,18 @@
     <button class="btn" id="partyBtn">👥 Party</button>
     <button class="btn" id="pauseBtn">⏸ Pause</button>
     <button class="btn gold" id="townBtn">🏘️ Town</button>
+    <button class="btn" id="giftBtn" title="Daily bonus">🎁</button>
   </div>
   <div style="font-size:12px; color:var(--muted); margin-top:8px; text-align:center;">Your party walks the road on its own — tap a monster mid-fight to help. Town panels rest the walk.</div>
 </section>
 
 <div id="townView" style="display:none;">
 
-<section>
-  <div class="tapwrap" id="tapWrap">
-    <button id="tapBtn">⚔️<span class="taplabel">STRIKE</span></button>
-    <div class="tapinfo">Each strike earns <b id="tapVal">1</b> $MYTH</div>
-  </div>
-</section>
 
-<section>
-  <h2>🎁 Daily Gifts &amp; Quests <span class="hint">reset every day</span></h2>
-  <div class="row" style="margin-bottom:6px;">
-    <button class="btn gold" id="dailyBtn">🎁 Claim daily bonus · +750 $MYTH</button>
-  </div>
-  <div id="questList"></div>
-</section>
 
-<section>
-  <h2>👑 Royal Pass — Season I <span class="hint">20 tiers · 2 tracks</span></h2>
-  <div class="passhead">
-    <div class="lvl" id="passTier">0</div>
-    <div class="pinfo">
-      <b>Pass Level</b> · <span id="passXpTxt">0 XP</span><br>
-      <span id="passNextTxt">Earn XP by playing: strikes, summons, level-ups, quests.</span>
-      <div class="bar"><i id="passBar" style="width:0%"></i></div>
-    </div>
-  </div>
-  <div id="passBuyRow">
-    <button class="btn gold" id="buyPassBtn" style="width:100%;">👑 Unlock Royal Pass · 250 ⭐ / 1.2 TON</button>
-    <div style="font-size:12px; color:var(--muted); margin-top:6px;">Unlocks the ROYAL reward track for all 20 tiers — including tiers you have already passed.</div>
-  </div>
-  <div class="passcols"><div></div><div>FREE TRACK</div><div>ROYAL TRACK 👑</div></div>
-  <div id="passList"></div>
-</section>
+
+
+
 
 <section>
   <h2>🔮 Summoning Circle <span class="hint">pity: ★5 guaranteed by summon #50</span></h2>
@@ -338,19 +365,11 @@
     <button class="btn gold" id="summon10">Summon ×10 · 9,000</button>
   </div>
   <div style="font-size:12px; color:var(--muted); margin-top:8px;">×10 summons guarantee at least one ★3 or higher.</div>
-  <div class="row" style="margin-top:10px;">
-    <button class="btn" id="ticketSummon1">🎟️ Ticket ×1 (<span id="ticketCount">0</span>)</button>
-    <button class="btn" id="ticketSummon10">🎟️ Tickets ×10</button>
-  </div>
+
   <div id="summonResults"><div class="resgrid" id="resGrid"></div></div>
 </section>
 
-<section>
-  <h2>🛒 Royal Shop <span class="hint">pay with ⭐ Stars or 💎 TON</span></h2>
-  <div class="invbox" id="invBox"></div>
-  <div class="grid" id="shopGrid"></div>
-  <div style="font-size:12px; color:var(--muted); margin-top:10px;">Prices are prototype placeholders. Real payments (Telegram Stars / TON) activate once the bot is connected — checkout is a demo until then.</div>
-</section>
+
 
 <section>
   <h2>🛡️ Hero Roster</h2>
@@ -360,7 +379,7 @@
 
 <footer>
   <button class="btn small" id="resetBtn">⚙️ Reset save</button>
-  <div>MYTHERA — Idle Heroes · Prototype v3</div>
+  <div>MYTHERA — Idle Heroes · Prototype v4</div>
   <div>Prototype — $MYTH here is an in-game balance only.</div>
 </footer>
 
@@ -371,23 +390,6 @@
     <div class="amount">+<span id="offlineAmt">0</span> $MYTH</div>
     <p id="offlineTime"></p>
     <button class="btn gold" id="offlineCollect" style="width:100%;">Collect</button>
-  </div>
-</div>
-
-<div class="modal hidden" id="checkoutModal">
-  <div class="box">
-    <h2>🧾 Checkout</h2>
-    <div class="prodname" id="coName">Item</div>
-    <div class="row">
-      <button class="btn" id="coMethodStars">⭐ Telegram Stars</button>
-      <button class="btn" id="coMethodTon">💎 TON</button>
-    </div>
-    <div class="amount" id="coPrice">0</div>
-    <div class="demonote">Pembayaran demo — pembayaran asli aktif setelah bot terhubung.</div>
-    <div class="row">
-      <button class="btn" id="coCancel">Cancel</button>
-      <button class="btn gold" id="coConfirm">✅ Confirm (Demo)</button>
-    </div>
   </div>
 </div>
 
@@ -452,70 +454,9 @@ var ODDS = [ /* [star, weight] */
   [1, 44], [2, 30], [3, 17], [4, 6.5], [5, 2.5]
 ];
 
-var QUESTS = [
-  {id:"taps",     icon:"👆", name:"Strike 100 times",        target:100, reward:150},
-  {id:"summons",  icon:"🔮", name:"Summon 1 hero",           target:1,   reward:300},
-  {id:"levelups", icon:"⬆️", name:"Level up heroes 3 times", target:3,   reward:200}
-];
 
-/* ============================== PASS & SHOP DATA ============================== */
-/* Placeholder pricing/economy — tuned at go-live (see README). */
-var PASS_XP_PER_TIER = 50, PASS_MAX_TIER = 20;
+
 var XP_TAP = 1, XP_SUMMON = 10, XP_LEVELUP = 8, XP_DAILY = 15, XP_QUEST = 20;
-var PASS_PRODUCT = { id:"royalpass", name:"👑 Royal Pass — Season I", stars:250, ton:1.2 };
-
-function rw(kind, amt, hours){ return { kind:kind, amt:amt || 0, hours:hours || 0 }; }
-function rwLabel(r){
-  if(r.kind === "myth") return "+" + fmt(r.amt) + " $MYTH";
-  if(r.kind === "ticket") return "🎟️ Ticket ×" + r.amt;
-  if(r.kind === "booster") return "⚡ Booster ×2 · " + r.hours + "h";
-  if(r.kind === "shards") return "🔷 Shards ×" + r.amt;
-  return "🎁 Reward";
-}
-function rwIcon(r){
-  if(r.kind === "myth") return "💰";
-  if(r.kind === "ticket") return "🎟️";
-  if(r.kind === "booster") return "⚡";
-  if(r.kind === "shards") return "🔷";
-  return "🎁";
-}
-/* PASS_TIERS[tier-1] = { free: reward, royal: reward } — reward kinds:
-   myth (amt $MYTH) · ticket (amt tickets) · booster (hours) · shards (amt) */
-var PASS_TIERS = [
-  {free:rw("myth",200),    royal:rw("myth",500)},
-  {free:rw("myth",250),    royal:rw("ticket",1)},
-  {free:rw("shards",2),    royal:rw("myth",750)},
-  {free:rw("myth",300),    royal:rw("shards",5)},
-  {free:rw("ticket",1),    royal:rw("booster",0,1)},
-  {free:rw("myth",400),    royal:rw("myth",1000)},
-  {free:rw("shards",3),    royal:rw("ticket",2)},
-  {free:rw("booster",0,1), royal:rw("shards",6)},
-  {free:rw("myth",500),    royal:rw("myth",1500)},
-  {free:rw("ticket",1),    royal:rw("booster",0,24)},
-  {free:rw("myth",600),    royal:rw("ticket",2)},
-  {free:rw("shards",4),    royal:rw("myth",2000)},
-  {free:rw("myth",750),    royal:rw("shards",8)},
-  {free:rw("booster",0,1), royal:rw("booster",0,1)},
-  {free:rw("ticket",2),    royal:rw("ticket",3)},
-  {free:rw("myth",900),    royal:rw("myth",3000)},
-  {free:rw("shards",5),    royal:rw("shards",10)},
-  {free:rw("myth",1100),   royal:rw("booster",0,1)},
-  {free:rw("booster",0,1), royal:rw("ticket",3)},
-  {free:rw("ticket",3),    royal:rw("myth",5000)}
-];
-
-var SHOP_ITEMS = [
-  {id:"ticket1",  icon:"🎟️", name:"Summon Ticket ×1",    desc:"One free summon at the Circle.",             stars:50,   ton:0.25, kind:"ticket",  amt:1},
-  {id:"ticket10", icon:"🎟️", name:"Summon Ticket ×10",   desc:"Ten free summons — the value bundle.",       stars:450,  ton:2.2,  kind:"ticket",  amt:10},
-  {id:"boost1h",  icon:"⚡", name:"Income Booster · 1h",  desc:"×2 income for 1 hour — idle & offline too.", stars:75,  ton:0.35, kind:"booster", hours:1},
-  {id:"boost24h", icon:"⚡", name:"Income Booster · 24h", desc:"×2 income for a full day — idle & offline.", stars:300,  ton:1.4,  kind:"booster", hours:24},
-  {id:"myth_s",   icon:"💰", name:"$MYTH Pouch",          desc:"+10,000 $MYTH, instantly.",                   stars:100,  ton:0.5,  kind:"myth",    amt:10000},
-  {id:"myth_m",   icon:"💰", name:"$MYTH Chest",          desc:"+50,000 $MYTH, instantly.",                   stars:400,  ton:2.0,  kind:"myth",    amt:50000},
-  {id:"myth_l",   icon:"👑", name:"$MYTH Royal Vault",    desc:"+250,000 $MYTH, instantly.",                  stars:1500, ton:7.0,  kind:"myth",    amt:250000},
-  {id:"shards10", icon:"🔷", name:"Echo Shard Bundle",    desc:"10 echo shards to random owned heroes — every 2 shards = +1 level.", stars:200, ton:1.0, kind:"shards", amt:10}
-];
-var SHOP_BY_ID = {};
-SHOP_ITEMS.forEach(function(it){ SHOP_BY_ID[it.id] = it; });
 
 /* ============================== WORLD DATA ============================== */
 /* Zones of the Hollow Sky road. After Sky Ruins the road loops at Zone Lv +1
@@ -562,6 +503,13 @@ var ZONES = [
     boss:{name:"Aurelion the Fallen", variant:"spike", color:"#ffe9a8", hpMul:1.2, atkMul:1.15, spd:0.6}
   }
 ];
+/* v4 generated art: map each monster/boss def to its sprite file */
+ZONES.forEach(function(z, zi){
+  z.monsters.forEach(function(m, mi){ m.art = "assets/mon-z" + zi + "-" + mi + ".png"; });
+  z.boss.art = "assets/boss-z" + zi + ".png";
+});
+function heroArt(cls){ return "assets/hero-" + String(cls).toLowerCase() + ".png"; }
+
 var NPC_NAMES = ["Bram the Bold","Sella Swiftfoot","Old Petyr","Lio the Lost","Marga Two-Swords","Fenwick the Mapmaker"];
 var NPC_CLASSES = ["Knight","Ranger","Mage","Rogue","Cleric"];
 
@@ -774,49 +722,19 @@ function render(){
   rollDay();
   el("balVal").textContent = fmt(S.balance);
   el("rateVal").textContent = fmtRate(totalPerSec());
-  el("tapVal").textContent = fmt(tapValue());
   el("partyVal").textContent = Object.keys(S.heroes).length;
   el("greeting").textContent = "⚔️ Welcome, " + playerName;
 
-  var dailyBtn = el("dailyBtn");
-  if(S.dailyClaimed === todayStr()){
-    dailyBtn.disabled = true;
-    dailyBtn.textContent = "✅ Daily bonus claimed — come back tomorrow";
-  } else {
-    dailyBtn.disabled = false;
-    dailyBtn.textContent = "🎁 Claim daily bonus · +" + fmt(DAILY_BONUS) + " $MYTH";
+  var giftBtn = el("giftBtn");
+  if(giftBtn){
+    if(S.dailyClaimed === todayStr()){ giftBtn.disabled = true; giftBtn.textContent = "🎁✓"; }
+    else { giftBtn.disabled = false; giftBtn.textContent = "🎁"; }
   }
-
-  /* Quests */
-  var qhtml = "";
-  QUESTS.forEach(function(q){
-    var prog = Math.min(S.dq[q.id] || 0, q.target);
-    var done = !!S.questDone[q.id];
-    var pct = Math.round(prog / q.target * 100);
-    qhtml += '<div class="quest"><div class="qicon">' + q.icon + '</div><div class="qbody">' +
-      '<div class="qname">' + q.name + '</div>' +
-      '<div class="qprog">' + prog + ' / ' + q.target + ' · reward +' + fmt(q.reward) + ' $MYTH</div>' +
-      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
-      (done ? '<button class="btn small" disabled>Done ✓</button>'
-            : prog >= q.target ? '<button class="btn small gold" data-quest="' + q.id + '">Claim</button>'
-            : '<button class="btn small" disabled>' + pct + '%</button>') +
-      '</div>';
-  });
-  el("questList").innerHTML = qhtml;
-  Array.prototype.forEach.call(document.querySelectorAll("[data-quest]"), function(b){
-    b.addEventListener("click", function(){ claimQuest(b.getAttribute("data-quest")); });
-  });
 
   /* Summon buttons */
   el("summon1").disabled = S.balance < SUMMON_COST;
   el("summon10").disabled = S.balance < SUMMON10_COST;
-  el("ticketCount").textContent = S.inv.tickets;
-  el("ticketSummon1").disabled = S.inv.tickets < 1;
-  el("ticketSummon10").disabled = S.inv.tickets < 10;
 
-  /* Pass & shop */
-  renderPass();
-  renderShop();
   updateBoostInfo();
 
   /* Roster */
@@ -864,80 +782,6 @@ function updateBoostInfo(){
   var bl = el("boostLeft");
   if(bl) bl.textContent = fmtDur(boostLeftMs());
 }
-function passCell(r, track, tier, unlocked, claimed){
-  var btn;
-  if(claimed) btn = '<button class="btn small" disabled>✓</button>';
-  else if(track === "royal" && !S.pass.royal) btn = '<button class="btn small" disabled>👑</button>';
-  else if(!unlocked) btn = '<button class="btn small" disabled>🔒</button>';
-  else btn = '<button class="btn small gold" data-pass="' + tier + ':' + track + '">Claim</button>';
-  return '<div class="pcell ' + track + (claimed ? " done" : "") + '"><div class="ric">' + rwIcon(r) + '</div>' +
-    '<div class="rinf">' + rwLabel(r) + '</div>' + btn + '</div>';
-}
-function renderPass(){
-  var tier = passTier();
-  el("passTier").textContent = tier;
-  el("passXpTxt").textContent = fmt(S.pass.xp) + " XP";
-  if(tier >= PASS_MAX_TIER){
-    el("passNextTxt").textContent = "Pass complete — all 20 tiers unlocked! 👑";
-    el("passBar").style.width = "100%";
-  } else {
-    var into = S.pass.xp - tier * PASS_XP_PER_TIER;
-    el("passNextTxt").textContent = into + " / " + PASS_XP_PER_TIER + " XP to Tier " + (tier + 1) +
-      " · strike +" + XP_TAP + " · summon +" + XP_SUMMON + " · level-up +" + XP_LEVELUP + " · quest +" + XP_QUEST;
-    el("passBar").style.width = Math.round(into / PASS_XP_PER_TIER * 100) + "%";
-  }
-  el("passBuyRow").style.display = S.pass.royal ? "none" : "block";
-  var html = "";
-  for(var t = 1; t <= PASS_MAX_TIER; t++){
-    var def = PASS_TIERS[t - 1], unlocked = tier >= t;
-    html += '<div class="passrow"><div class="ptier">' + t + '</div>' +
-      passCell(def.free, "free", t, unlocked, !!S.pass.claimedFree[t]) +
-      passCell(def.royal, "royal", t, unlocked, !!S.pass.claimedRoyal[t]) +
-      '</div>';
-  }
-  el("passList").innerHTML = html;
-  Array.prototype.forEach.call(document.querySelectorAll("[data-pass]"), function(b){
-    b.addEventListener("click", function(){
-      var parts = b.getAttribute("data-pass").split(":");
-      claimPass(parseInt(parts[0], 10), parts[1]);
-    });
-  });
-}
-function renderShop(){
-  var inv = "";
-  inv += '<div class="invrow"><span>🎟️</span><div class="grow">Summon Tickets: <b>' + S.inv.tickets + '</b></div>' +
-    '<button class="btn small" id="invUseTicket"' + (S.inv.tickets < 1 ? " disabled" : "") + '>Use ×1</button></div>';
-  inv += '<div class="invrow"><span>⚡</span><div class="grow">Income Booster · 1h: <b>' + S.inv.boost1h + '</b></div>' +
-    '<button class="btn small" id="invBoost1"' + (S.inv.boost1h < 1 ? " disabled" : "") + '>Activate</button></div>';
-  inv += '<div class="invrow"><span>⚡</span><div class="grow">Income Booster · 24h: <b>' + S.inv.boost24h + '</b></div>' +
-    '<button class="btn small" id="invBoost24"' + (S.inv.boost24h < 1 ? " disabled" : "") + '>Activate</button></div>';
-  if(boostMult() > 1){
-    inv += '<div class="invrow" style="color:var(--s5); font-weight:700;"><span>🔥</span><div class="grow">Booster ACTIVE — income ×2 · <span id="boostLeft">' + fmtDur(boostLeftMs()) + '</span> left</div></div>';
-  }
-  el("invBox").innerHTML = inv;
-  var ut = el("invUseTicket"); if(ut) ut.addEventListener("click", function(){ useTicket(1); });
-  var b1 = el("invBoost1"); if(b1) b1.addEventListener("click", function(){ activateBooster(1); });
-  var b24 = el("invBoost24"); if(b24) b24.addEventListener("click", function(){ activateBooster(24); });
-
-  var html = "";
-  SHOP_ITEMS.forEach(function(it){
-    html += '<div class="card"><div class="icon">' + it.icon + '</div>' +
-      '<div class="name">' + it.name + '</div>' +
-      '<div class="epithet" style="min-height:26px;">' + it.desc + '</div>' +
-      '<div class="pricebtns">' +
-      '<button class="btn" data-buy="' + it.id + ':stars">⭐ ' + it.stars + '</button>' +
-      '<button class="btn" data-buy="' + it.id + ':ton">💎 ' + it.ton + '</button>' +
-      '</div></div>';
-  });
-  el("shopGrid").innerHTML = html;
-  Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function(b){
-    b.addEventListener("click", function(){
-      var parts = b.getAttribute("data-buy").split(":");
-      openCheckout(parts[0], parts[1]);
-    });
-  });
-}
-
 /* ============================== ACTIONS ============================== */
 function doTap(ev){
   var v = tapValue();
@@ -1071,124 +915,9 @@ function claimDaily(){
   save();
   render();
 }
-function claimQuest(id){
-  var q = null;
-  QUESTS.forEach(function(x){ if(x.id === id) q = x; });
-  if(!q || S.questDone[id]) return;
-  if((S.dq[id] || 0) < q.target) return;
-  S.questDone[id] = true;
-  S.balance += q.reward;
-  addXP(XP_QUEST);
-  haptic("success");
-  toast("Quest complete: +" + fmt(q.reward) + " $MYTH");
-  save();
-  render();
-}
-
-/* ============================== PASS / SHOP ACTIONS ============================== */
-function passTier(){ return Math.min(PASS_MAX_TIER, Math.floor(S.pass.xp / PASS_XP_PER_TIER)); }
-function addXP(n){
-  var before = passTier();
-  S.pass.xp += n;
-  if(passTier() > before) toast("👑 Royal Pass — Tier " + passTier() + " reached!");
-}
-function grantReward(r){
-  if(r.kind === "myth") S.balance += r.amt;
-  else if(r.kind === "ticket") S.inv.tickets += r.amt;
-  else if(r.kind === "booster"){ if(r.hours >= 24) S.inv.boost24h += 1; else S.inv.boost1h += 1; }
-  else if(r.kind === "shards") grantShardsRandom(r.amt);
-}
-function claimPass(tier, track){
-  var def = PASS_TIERS[tier - 1];
-  if(!def || passTier() < tier) return;
-  if(track === "royal"){
-    if(!S.pass.royal || S.pass.claimedRoyal[tier]) return;
-    S.pass.claimedRoyal[tier] = true;
-    grantReward(def.royal);
-    toast("👑 Royal reward claimed: " + rwLabel(def.royal));
-  } else {
-    if(S.pass.claimedFree[tier]) return;
-    S.pass.claimedFree[tier] = true;
-    grantReward(def.free);
-    toast("Pass reward claimed: " + rwLabel(def.free));
-  }
-  haptic("success");
-  save();
-  render();
-}
-function activateBooster(hours){
-  var key = hours >= 24 ? "boost24h" : "boost1h";
-  if(S.inv[key] < 1){ toast("No booster in your inventory"); return; }
-  S.inv[key] -= 1;
-  S.boosterUntil = Math.max(Date.now(), S.boosterUntil || 0) + hours * 3600 * 1000;
-  haptic("success");
-  toast("⚡ Income ×2 active for " + hours + "h!");
-  save();
-  render();
-}
-function useTicket(count){
-  if(S.inv.tickets < count){ toast("Not enough summon tickets"); return; }
-  doSummon(count, true);
-  el("summonResults").scrollIntoView({ behavior:"smooth", block:"center" });
-}
-
-/* ============================== CHECKOUT (DEMO) ============================== */
-/* Payment gateway — PROTOTYPE. Real go-live replaces ONLY processPayment():
-   - Telegram Stars: the bot backend creates an invoice link via the Bot API
-     (createInvoiceLink, currency "XTR"), the client opens it with
-     Telegram.WebApp.openInvoice(url, cb), and the backend grants the item
-     only after it receives & verifies the successful_payment update.
-   - TON: TON Connect UI sends the TON amount to the project wallet and the
-     backend verifies the transfer on-chain before granting.
-   Until the bot is connected, confirming here simply grants the item. */
-var coProduct = null, coMethod = "stars";
-function productById(id){
-  if(id === PASS_PRODUCT.id) return PASS_PRODUCT;
-  return SHOP_BY_ID[id] || null;
-}
-function openCheckout(id, method){
-  var p = productById(id);
-  if(!p) return;
-  if(id === PASS_PRODUCT.id && S.pass.royal){ toast("Royal Pass is already active 👑"); return; }
-  coProduct = p;
-  coMethod = method || "stars";
-  el("coName").textContent = p.name;
-  updateCheckout();
-  el("checkoutModal").className = "modal";
-}
-function updateCheckout(){
-  if(!coProduct) return;
-  el("coMethodStars").className = "btn" + (coMethod === "stars" ? " sel" : "");
-  el("coMethodTon").className = "btn" + (coMethod === "ton" ? " sel" : "");
-  el("coPrice").textContent = coMethod === "stars" ? coProduct.stars + " ⭐" : coProduct.ton + " TON 💎";
-}
-function closeCheckout(){
-  el("checkoutModal").className = "modal hidden";
-  coProduct = null;
-}
-function processPayment(product, method, done){ done(true); }  /* demo — see note above */
-function confirmCheckout(){
-  if(!coProduct) return;
-  var p = coProduct;
-  processPayment(p, coMethod, function(ok){
-    if(!ok){ toast("Payment failed — nothing charged"); return; }
-    applyPurchase(p.id);
-    closeCheckout();
-    haptic("success");
-    toast("✅ Purchase complete (demo): " + p.name);
-    save();
-    render();
-  });
-}
-function applyPurchase(id){
-  if(id === PASS_PRODUCT.id){ S.pass.royal = true; return; }
-  var it = SHOP_BY_ID[id];
-  if(!it) return;
-  if(it.kind === "ticket") S.inv.tickets += it.amt;
-  else if(it.kind === "booster"){ if(it.hours >= 24) S.inv.boost24h += 1; else S.inv.boost1h += 1; }
-  else if(it.kind === "myth") S.balance += it.amt;
-  else if(it.kind === "shards") grantShardsRandom(it.amt);
-}
+/* Pass/shop systems removed in v4 — XP calls are kept as a no-op so
+   existing gameplay code (and dormant save fields) stay valid. */
+function addXP(n){ /* dormant in v4 */ }
 
 /* ============================== WORLD / ADVENTURE ============================== */
 /* The living world: the party walks the Hollow Sky road on the main screen,
@@ -1251,7 +980,8 @@ function gainCharXp(n){
 var W = {
   started:false, view:"world", paused:false, mode:"walk",
   heroes:[], enemies:[], npcs:[],
-  nextEnc:14, bossT:0, sceneW:360, lastHud:0, lastStatus:"", statusUntil:0
+  nextEnc:14, bossT:0, sceneW:360, lastHud:0, lastStatus:"", statusUntil:0,
+  wave:0, fightT:0, autoSkills:true, bossLoot:0, bossShard:false
 };
 window.__MYTHERA = { S:function(){ return S; }, W:function(){ return W; } };
 
@@ -1263,13 +993,9 @@ function setStatus(txt, holdMs){
 }
 
 /* ---------- sprites ---------- */
-function spriteHTML(h){
-  var c = CLASS_COLOR[h.cls] || "#8fa3bf";
-  return '<div class="spr">' +
-    '<div class="spr-head" style="background:#f2c79b"></div>' +
-    '<div class="spr-body" style="background:' + c + '"></div>' +
-    '<div class="spr-leg l1"></div><div class="spr-leg l2"></div>' +
-    '<div class="spr-wep"></div></div>';
+function spriteHTML(h, hue){
+  var st = hue ? ' style="filter:hue-rotate(' + hue + 'deg) drop-shadow(0 3px 3px rgba(0,0,0,.35))"' : "";
+  return '<div class="spr"><img class="sprimg" src="' + heroArt(h.cls) + '" alt="" draggable="false"' + st + '></div>';
 }
 function buildPartySprites(){
   var layer = el("charLayer");
@@ -1287,33 +1013,14 @@ function buildPartySprites(){
       '<div class="chp"><i style="width:100%"></i></div>' + spriteHTML(h);
     layer.appendChild(d);
     var hp = (prev[id] !== undefined) ? Math.min(prev[id], st.hp) : st.hp;
-    return { id:id, hp:hp, maxHp:st.hp, atkT:0.3 + idx * 0.15, el:d,
+    return { id:id, hp:hp, maxHp:st.hp, atkT:0.3 + idx * 0.15, skillT:2.2 + idx * 1.4, fxOff:0, el:d,
              inner:d.querySelector(".spr"), hpFill:d.querySelector(".chp i"), sx:108 - idx * 46 };
   });
+  buildPortraits();
   renderWorldHud();
 }
 function monsterHTML(def, boss){
-  var s = boss ? 1.75 : 1;
-  var w, hgt, radius;
-  if(def.variant === "golem"){ w = 38 * s; hgt = 36 * s; radius = "9px"; }
-  else if(def.variant === "bat"){ w = 32 * s; hgt = 26 * s; radius = "50%"; }
-  else { w = 36 * s; hgt = 32 * s; radius = "50% 50% 46% 46%"; }
-  var extra = "", i;
-  if(def.variant === "spike"){
-    for(i = 0; i < 3; i++){
-      extra += '<div style="position:absolute; top:-8px; left:' + (16 + i * 24) + '%; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:11px solid ' + def.color + ';"></div>';
-    }
-  } else if(def.variant === "bat"){
-    extra += '<div class="mon-wing" style="left:-13px; background:' + def.color + ';"></div>' +
-             '<div class="mon-wing" style="right:-13px; background:' + def.color + '; animation-delay:.15s;"></div>';
-  } else if(def.variant === "golem"){
-    extra += '<div style="position:absolute; top:-5px; left:6px; right:6px; height:8px; border-radius:4px; background:' + def.color + '; filter:brightness(1.25);"></div>';
-  }
-  return '<div class="mon" style="width:' + w + 'px; height:' + hgt + 'px;">' +
-    '<div class="mon-body" style="width:' + w + 'px; height:' + hgt + 'px; border-radius:' + radius + '; background:' + def.color + ';">' + extra +
-    '<div class="mon-eye" style="left:26%;"><div class="mon-pupil"></div></div>' +
-    '<div class="mon-eye" style="right:26%;"><div class="mon-pupil"></div></div>' +
-    '</div></div>';
+  return '<div class="mon"><img class="monimg" src="' + (def.art || "") + '" alt="" draggable="false"></div>';
 }
 
 /* ---------- encounters & combat ---------- */
@@ -1330,19 +1037,22 @@ function spawnEnemy(def, isBoss, idx){
     '<div class="ehp"><i style="width:100%"></i></div>' + monsterHTML(def, isBoss);
   el("enemyLayer").appendChild(d);
   var e = { def:def, name:def.name, hp:hp, maxHp:hp, atk:atk, spd:def.spd || 0.7,
-    atkT:0.8 + Math.random() * 0.7, x:S.adv.dist + 15 + idx * 5.5, boss:!!isBoss,
+    atkT:0.8 + Math.random() * 0.7, x:S.adv.dist + 15 + idx * 5.5, boss:!!isBoss, stunT:0,
     dead:false, el:d, inner:d.querySelector(".mon"), hpFill:d.querySelector(".ehp i"), sx:300 };
   d.addEventListener("click", function(){ assistTap(e); });
   return e;
 }
 function spawnEncounter(isBoss){
   clearEnemies();
+  W.wave += 1;
+  W.fightT = 0;
   var zd = zoneDef();
   if(isBoss){
     W.enemies.push(spawnEnemy(zd.boss, true, 0));
     W.bossT = 60;
     W.mode = "bossApproach";
     setStatus("👹 A boss blocks the road — " + zd.boss.name + "!", 2000);
+    battleLog("<span class='lg-boss'>👹 " + zd.boss.name + " blocks the road!</span>");
   } else {
     var n = S.adv.dist < 40 ? 1 : 1 + Math.floor(Math.random() * 3);
     for(var i = 0; i < n; i++){
@@ -1419,6 +1129,7 @@ function killEnemy(e){
   var ez = effZone();
   var reward = Math.round((8 + Math.random() * 5) * (1 + 0.6 * ez) * (e.boss ? 6 : 1));
   S.balance += reward;
+  if(e.boss){ W.bossLoot = reward; W.bossShard = false; }
   S.adv.kills += 1;
   gainCharXp(e.boss ? 30 : 5);
   addXP(2);
@@ -1428,6 +1139,7 @@ function killEnemy(e){
     if(ids.length){
       var sid = ids[Math.floor(Math.random() * ids.length)];
       var lv = addShards(sid, 1);
+      if(e.boss) W.bossShard = true;
       floater(e.sx, 218, "🔷 +1 Echo Shard", "loot");
       if(lv > 0) toast(HERO_BY_ID[sid].name + " leveled up from shards!");
     }
@@ -1490,11 +1202,16 @@ function zoneClear(){
   el("zoneNextTxt").textContent = "Next: Zone " + (nloop * ZONES.length + nz + 1) + " — " + ZONES[nz].name +
     (nloop > S.adv.loop ? " · Zone Lv +" + nloop + " (stronger monsters, richer loot!)" : "");
   el("zoneModal").className = "modal";
+  el("vbSub").textContent = zd.boss.name + " — DEFEATED";
+  el("vbLoot").textContent = "💰 Loot +" + fmt(W.bossLoot + total) + " $MYTH" + (W.bossShard ? " · 🔷 Echo Shard" : "");
+  el("victoryBanner").classList.add("show");
+  battleLog("<span class='lg-win'>🏆 " + zd.boss.name + " DEFEATED! Loot +" + fmt(W.bossLoot + total) + " $MYTH</span>");
   haptic("success");
   save();
 }
 function continueFromZoneClear(){
   el("zoneModal").className = "modal hidden";
+  el("victoryBanner").classList.remove("show");
   S.adv.zone += 1;
   if(S.adv.zone >= ZONES.length){ S.adv.zone = 0; S.adv.loop += 1; }
   S.adv.dist = 0;
@@ -1515,6 +1232,7 @@ function continueFromZoneClear(){
 function defeat(reason){
   if(W.mode === "defeat") return;
   W.mode = "defeat";
+  el("victoryBanner").classList.remove("show");
   clearEnemies();
   el("defeatTxt").textContent = reason || "Your party has fallen.";
   el("defeatModal").className = "modal";
@@ -1547,6 +1265,196 @@ function assistTap(e){
   damageEnemy(e, tapValue(), false);
 }
 
+/* ---------- signature skills & battle presentation (v4) ---------- */
+var SKILLS = {
+  Knight:{ name:"Shield Slam", cd:9 },
+  Ranger:{ name:"Arrow Storm", cd:10 },
+  Mage:{ name:"Meteor", cd:12 },
+  Rogue:{ name:"Assassinate", cd:11 },
+  Cleric:{ name:"Radiant Heal", cd:12 }
+};
+function skillOf(hh){ return SKILLS[HERO_BY_ID[hh.id].cls] || SKILLS.Knight; }
+function firstName(h){ return h.name.split(" ")[0].replace(",", ""); }
+function highestHpEnemy(){
+  var best = null;
+  W.enemies.forEach(function(e){ if(!e.dead && e.hp > 0 && (!best || e.hp > best.hp)) best = e; });
+  return best;
+}
+function battleLog(html){
+  var log = el("combatLog");
+  if(!log) return;
+  var d = document.createElement("div");
+  d.innerHTML = html;
+  log.appendChild(d);
+  while(log.children.length > 3) log.removeChild(log.firstChild);
+}
+var fxCount = 0;
+function fxEl(cls, x, y){
+  if(fxCount > 42) return null;
+  var f = document.createElement("div");
+  f.className = cls;
+  f.style.left = x + "px";
+  f.style.top = y + "px";
+  el("fxLayer").appendChild(f);
+  fxCount++;
+  return f;
+}
+function fxDone(f, ms){ if(f) setTimeout(function(){ f.remove(); fxCount--; }, ms); }
+function burst(x, y, color, n, spread){
+  for(var i = 0; i < n; i++){
+    var p = fxEl("ptcl", x, y);
+    if(!p) return;
+    var s = 4 + Math.random() * 6;
+    p.style.width = s + "px"; p.style.height = s + "px";
+    p.style.background = color;
+    p.style.boxShadow = "0 0 6px " + color;
+    var ang = Math.random() * Math.PI * 2, dist = (spread || 46) * (0.4 + Math.random() * 0.8);
+    var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist - 14;
+    p.style.transition = "transform .55s ease-out, opacity .55s ease-out";
+    (function(p, dx, dy){
+      requestAnimationFrame(function(){ p.style.transform = "translate(" + dx + "px," + dy + "px)"; p.style.opacity = "0"; });
+    })(p, dx, dy);
+    fxDone(p, 600);
+  }
+}
+function shakeScene(){
+  var sc = el("scene");
+  sc.classList.remove("shake");
+  void sc.offsetWidth;
+  sc.classList.add("shake");
+  setTimeout(function(){ sc.classList.remove("shake"); }, 340);
+}
+function hitSkill(hh, e, mult, crit){
+  if(!e || e.dead || e.hp <= 0) return 0;
+  var st = heroStats(HERO_BY_ID[hh.id], S.heroes[hh.id].lvl);
+  var before = e.hp;
+  damageEnemy(e, dmgNum(st.atk * mult, crit), crit);
+  if(crit) floater(e.sx, 146, "CRIT!", "bigcrit");
+  return Math.max(0, Math.round(before - Math.max(0, e.hp)));
+}
+function castSkill(hh){
+  if(hh.hp <= 0 || hh.skillT > 0) return;
+  if(W.mode !== "fight" && W.mode !== "boss") return;
+  var h = HERO_BY_ID[hh.id];
+  var sk = skillOf(hh);
+  hh.skillT = sk.cd;
+  var st = heroStats(h, S.heroes[hh.id].lvl);
+  var total = 0, i;
+  lungeFx(hh.inner);
+  if(h.cls === "Knight"){
+    shakeScene();
+    W.enemies.slice().forEach(function(e){
+      if(e.dead || e.hp <= 0) return;
+      total += hitSkill(hh, e, 1.7, false);
+      e.stunT = Math.max(e.stunT || 0, 1.4);
+      burst(e.sx, 252, "#cbb590", 5, 40);
+      fxDone(fxEl("fxbolt", e.sx - 8, 118), 210);
+    });
+    if(total > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Shield Slam! " + fmt(total) + " damage — enemies stunned!</span>");
+  } else if(h.cls === "Ranger"){
+    var n = 0, tot = 0;
+    var iv = setInterval(function(){
+      var alive = W.enemies.filter(function(e){ return !e.dead && e.hp > 0; });
+      n++;
+      if(alive.length){
+        var t = alive[Math.floor(Math.random() * alive.length)];
+        var a = fxEl("fxarrow", t.sx + (Math.random() * 36 - 18), 26);
+        if(a){
+          a.style.transform = "rotate(38deg)";
+          a.style.transition = "top .24s ease-in";
+          requestAnimationFrame(function(){ a.style.top = "212px"; });
+          fxDone(a, 300);
+        }
+        tot += hitSkill(hh, t, 0.3, Math.random() < 0.15);
+      }
+      if(n >= 12 || !alive.length){
+        clearInterval(iv);
+        if(tot > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Arrow Storm! " + fmt(tot) + " damage</span>");
+      }
+    }, 75);
+  } else if(h.cls === "Mage"){
+    var tgt = highestHpEnemy();
+    if(!tgt){ hh.skillT = 1; return; }
+    var m = fxEl("fxmeteor", tgt.sx + 90, -12);
+    if(m){
+      m.style.transition = "left .55s ease-in, top .55s ease-in";
+      requestAnimationFrame(function(){ m.style.left = (tgt.sx - 18) + "px"; m.style.top = "148px"; });
+    }
+    setTimeout(function(){
+      fxDone(m, 0);
+      shakeScene();
+      burst(tgt.sx, 215, "#ff9a3d", 9, 62);
+      burst(tgt.sx, 215, "#ffd34d", 5, 40);
+      var tot2 = hitSkill(hh, tgt, 3.1, true);
+      W.enemies.slice().forEach(function(e){ if(e !== tgt && !e.dead && e.hp > 0) tot2 += hitSkill(hh, e, 1.0, false); });
+      if(tot2 > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Meteor! " + fmt(tot2) + " damage</span>");
+    }, 580);
+  } else if(h.cls === "Rogue"){
+    var t2 = highestHpEnemy();
+    if(!t2){ hh.skillT = 1; return; }
+    hh.el.style.opacity = "0";
+    setTimeout(function(){
+      var slot = 168 - W.heroes.indexOf(hh) * 52;
+      hh.fxOff = (t2.sx - 86) - slot;
+      fxDone(fxEl("fxslash", t2.sx - 37, 196), 250);
+      burst(t2.sx, 210, "#c07dff", 6, 42);
+      var tot3 = hitSkill(hh, t2, 3.4, true);
+      if(tot3 > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Assassinate! " + fmt(tot3) + " damage</span>");
+      setTimeout(function(){ hh.fxOff = 0; hh.el.style.opacity = ""; }, 430);
+    }, 240);
+  } else if(h.cls === "Cleric"){
+    var totH = 0;
+    W.heroes.forEach(function(a){
+      if(a.hp <= 0) return;
+      var amt = Math.round(st.atk * 2.0 * (0.9 + Math.random() * 0.2));
+      var real = Math.min(a.maxHp - a.hp, amt);
+      if(real <= 0) return;
+      a.hp += real;
+      totH += real;
+      a.hpFill.style.width = Math.round(a.hp / a.maxHp * 100) + "%";
+      floater(a.sx, 165, "+" + real + " ❤", "heal");
+      var bm = fxEl("fxbeam", a.sx - 13, 58);
+      if(bm){ bm.style.height = "215px"; fxDone(bm, 620); }
+      burst(a.sx, 195, "#ffe9a8", 3, 30);
+    });
+    if(totH > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Radiant Heal! +" + fmt(totH) + " HP to the party</span>");
+    else hh.skillT = 1.5;
+  }
+}
+function buildPortraits(){
+  var wrap = el("portraits");
+  if(!wrap) return;
+  wrap.innerHTML = "";
+  W.heroes.forEach(function(hh){
+    var h = HERO_BY_ID[hh.id];
+    var sk = skillOf(hh);
+    var d = document.createElement("div");
+    d.className = "pchip";
+    d.innerHTML = '<img src="' + heroArt(h.cls) + '" alt="">' +
+      '<div class="pname">' + firstName(h) + '</div>' +
+      '<div class="php"><i style="width:100%"></i></div>' +
+      '<div class="pskill">⚡ ' + sk.name + '</div>' +
+      '<div class="cdov" style="height:100%"></div>';
+    d.addEventListener("click", function(){ castSkill(hh); });
+    wrap.appendChild(d);
+    hh.chip = d;
+    hh.chipFill = d.querySelector(".php i");
+    hh.chipCd = d.querySelector(".cdov");
+  });
+}
+function updatePortraits(){
+  W.heroes.forEach(function(hh){
+    if(!hh.chip) return;
+    hh.chipFill.style.width = Math.max(0, Math.round(hh.hp / hh.maxHp * 100)) + "%";
+    var pct = Math.max(0, Math.min(100, Math.round(hh.skillT / skillOf(hh).cd * 100)));
+    hh.chipCd.style.height = pct + "%";
+    var ready = hh.skillT <= 0 && hh.hp > 0;
+    if(ready !== hh.chip.classList.contains("ready")) hh.chip.classList.toggle("ready", ready);
+    var dead = hh.hp <= 0;
+    if(dead !== hh.chip.classList.contains("dead")) hh.chip.classList.toggle("dead", dead);
+  });
+}
+
 /* ---------- ticks ---------- */
 function combatTick(dt){
   if(W.mode === "boss"){
@@ -1555,10 +1463,16 @@ function combatTick(dt){
     el("enrageTxt").textContent = "👹 ENRAGE " + Math.ceil(W.bossT) + "s";
     el("enrageBar").style.width = Math.max(0, W.bossT / 60 * 100) + "%";
   }
+  W.fightT += dt;
   var i, hh, e, st;
   for(i = 0; i < W.heroes.length; i++){
     hh = W.heroes[i];
     if(hh.hp <= 0) continue;
+    if(hh.skillT > 0) hh.skillT -= dt;
+    if(hh.skillT <= 0 && W.autoSkills){
+      castSkill(hh);
+      if(W.mode !== "fight" && W.mode !== "boss") return;
+    }
     hh.atkT -= dt;
     if(hh.atkT <= 0){
       st = heroStats(HERO_BY_ID[hh.id], S.heroes[hh.id].lvl);
@@ -1570,6 +1484,7 @@ function combatTick(dt){
   for(i = 0; i < W.enemies.length; i++){
     e = W.enemies[i];
     if(e.dead || e.hp <= 0) continue;
+    if(e.stunT > 0){ e.stunT -= dt; continue; }
     e.atkT -= dt;
     if(e.atkT <= 0){
       e.atkT += 1 / e.spd;
@@ -1583,6 +1498,7 @@ function approachTick(dt){
   var lead = W.enemies[0];
   if(lead && (lead.x - S.adv.dist) <= 5.2){
     W.mode = (W.mode === "bossApproach") ? "boss" : "fight";
+    W.fightT = 0;
     W.heroes.forEach(function(hh){
       hh.maxHp = heroStats(HERO_BY_ID[hh.id], S.heroes[hh.id].lvl).hp;
       if(hh.hp > hh.maxHp) hh.hp = hh.maxHp;
@@ -1613,7 +1529,7 @@ function spawnNPCs(){
     var cls = NPC_CLASSES[Math.floor(Math.random() * NPC_CLASSES.length)];
     var d = document.createElement("div");
     d.className = "npc";
-    d.innerHTML = '<div class="ctag npc-tag">' + NPC_NAMES[i % NPC_NAMES.length] + ' · NPC</div>' + spriteHTML({ cls: cls });
+    d.innerHTML = '<div class="ctag npc-tag">' + NPC_NAMES[i % NPC_NAMES.length] + ' · NPC</div>' + spriteHTML({ cls: cls }, [50, 150, 265][i % 3]);
     layer.appendChild(d);
     W.npcs.push({ name:NPC_NAMES[i % NPC_NAMES.length], x:S.adv.dist + 18 + i * 26 + Math.random() * 8,
       speed:speeds[i % 3], state:"walk", fightT:0, lungeT:0, monEl:null, monInner:null, monX:0,
@@ -1753,6 +1669,7 @@ function resetScenery(){
 }
 function applyZoneTheme(){
   var zd = zoneDef();
+  el("bgLayer").style.backgroundImage = 'url("assets/bg-zone' + (S.adv.zone % ZONES.length) + '.jpg")';
   var sc = el("scene");
   sc.style.setProperty("--sky1", zd.pal.sky1);
   sc.style.setProperty("--sky2", zd.pal.sky2);
@@ -1773,7 +1690,7 @@ function renderWorldHud(){
   if(ids.length){
     var lead = HERO_BY_ID[ids[0]];
     var st = heroStats(lead, S.heroes[lead.id].lvl);
-    el("cpAva").textContent = lead.icon;
+    el("cpAva").innerHTML = '<img src="' + heroArt(lead.cls) + '" alt="" style="height:46px; width:auto;">';
     el("cpName").textContent = lead.name;
     el("cpClass").textContent = lead.cls;
     var cs = el("cpStars");
@@ -1794,17 +1711,40 @@ function renderWorldFrame(){
   el("farLayer").style.backgroundPositionX = Math.round(-camX * 0.3) + "px";
   el("groundLayer").style.backgroundPositionX = Math.round(-camX) + "px";
   el("pathLayer").style.backgroundPositionX = Math.round(-camX) + "px";
+  el("bgLayer").style.backgroundPositionX = Math.round(-camX * 0.45) + "px";
   var walking = (W.mode === "walk" || W.mode === "approach" || W.mode === "bossApproach") && !W.paused && W.view === "world";
   if(walking !== sc.classList.contains("walking")) sc.classList.toggle("walking", walking);
+  var inBattle = (W.mode === "fight" || W.mode === "boss" || W.mode === "clear");
+  if(inBattle !== sc.classList.contains("battle")) sc.classList.toggle("battle", inBattle);
   W.heroes.forEach(function(hh, idx){
-    hh.sx = 108 - idx * 46;
+    hh.sx = inBattle ? (192 - idx * 50) + (hh.fxOff || 0) : 108 - idx * 46;
     hh.el.style.left = hh.sx + "px";
     hh.el.style.zIndex = 10 + idx;
   });
+  var visIdx = 0;
   W.enemies.forEach(function(e){
-    e.sx = 108 + (e.x - S.adv.dist) * PXU;
+    if(inBattle && !e.dead){
+      e.sx = e.boss ? W.sceneW - 128 : W.sceneW - 92 - visIdx * 66;
+      visIdx++;
+    } else {
+      e.sx = 108 + (e.x - S.adv.dist) * PXU;
+    }
     e.el.style.left = e.sx + "px";
   });
+  if(inBattle){
+    el("waveTxt").textContent = "Wave " + Math.max(1, W.wave);
+    var ft = Math.floor(W.fightT);
+    el("battleTimer").textContent = Math.floor(ft / 60) + ":" + ("0" + (ft % 60)).slice(-2);
+    var boss = null;
+    W.enemies.forEach(function(e){ if(e.boss && !e.dead) boss = e; });
+    var bb = el("bossBar");
+    if(boss){
+      bb.style.display = "block";
+      el("bossName").textContent = "👹 " + boss.name;
+      el("bossHpFill").style.width = Math.max(0, Math.round(boss.hp / boss.maxHp * 100)) + "%";
+    } else bb.style.display = "none";
+    updatePortraits();
+  }
   W.npcs.forEach(function(n){
     n.sx = 108 + (n.x - S.adv.dist) * PXU;
     n.el.style.left = n.sx + "px";
@@ -1929,17 +1869,14 @@ rollDay();
 if(hadSave) checkOffline();
 
 el("greeting").textContent = "⚔️ Welcome, " + playerName;
-el("tapBtn").addEventListener("click", doTap);
-el("dailyBtn").addEventListener("click", claimDaily);
 el("summon1").addEventListener("click", function(){ doSummon(1); });
+el("giftBtn").addEventListener("click", claimDaily);
+el("autoBtn").addEventListener("click", function(){
+  W.autoSkills = !W.autoSkills;
+  this.textContent = W.autoSkills ? "AUTO ⚔️ ON" : "AUTO ⚔️ OFF";
+  this.className = W.autoSkills ? "on" : "";
+});
 el("summon10").addEventListener("click", function(){ doSummon(10); });
-el("ticketSummon1").addEventListener("click", function(){ useTicket(1); });
-el("ticketSummon10").addEventListener("click", function(){ useTicket(10); });
-el("buyPassBtn").addEventListener("click", function(){ openCheckout(PASS_PRODUCT.id, "stars"); });
-el("coMethodStars").addEventListener("click", function(){ coMethod = "stars"; updateCheckout(); });
-el("coMethodTon").addEventListener("click", function(){ coMethod = "ton"; updateCheckout(); });
-el("coCancel").addEventListener("click", closeCheckout);
-el("coConfirm").addEventListener("click", confirmCheckout);
 el("offlineCollect").addEventListener("click", function(){
   if(pendingOffline > 0){ S.balance += pendingOffline; pendingOffline = 0; }
   el("offlineModal").className = "modal hidden";
