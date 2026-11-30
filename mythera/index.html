@@ -268,41 +268,77 @@
   .partyrow:first-of-type{border-top:none;}
   footer{margin:18px 12px 0; text-align:center; color:var(--muted); font-size:12px; line-height:1.6;}
   footer .btn{margin-bottom:10px;}
+  /* ================= v4.1 full-screen layout ================= */
+  html,body{height:100%;}
+  body{overflow:hidden; padding-bottom:0;}
+  #app{display:flex; flex-direction:column; height:100%; height:100dvh; max-width:480px; margin:0 auto;}
+  #hud{flex:0 0 auto; display:flex; align-items:center; gap:9px; padding:7px 10px; z-index:30;
+    background:linear-gradient(180deg, rgba(36,27,56,.98), rgba(24,18,40,.98)); border-bottom:1px solid var(--line);}
+  #hudAva{width:34px; height:34px; border-radius:50%; border:2px solid var(--gold); background:var(--panel2);
+    padding:0; overflow:hidden; cursor:pointer; flex:0 0 auto;}
+  #hudAva img{height:100%; width:100%; object-fit:cover; object-position:50% 10%; display:block;}
+  .hud-logo{font-family:Georgia,"Times New Roman",serif; font-weight:700; color:var(--gold); font-size:16px; letter-spacing:1px; white-space:nowrap;}
+  .hud-bal{margin-left:auto; line-height:1.1; white-space:nowrap;}
+  .hud-bal .bal{font-size:17px; font-weight:800; color:#fff;}
+  .hud-bal .bal small{font-size:11px; color:var(--gold); font-weight:700;}
+  .hud-zone{line-height:1.15; min-width:0; text-align:right;}
+  .hud-zone .zn{font-size:12px; font-weight:700; color:var(--gold2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:112px;}
+  .hud-zone .zd{font-size:10px; color:var(--muted); white-space:nowrap;}
+  #zoneProg{flex:0 0 auto; height:3px; background:#0f0b1a;}
+  #zoneProg i{display:block; height:100%; background:linear-gradient(90deg,#7d5a14,var(--gold));}
+  #worldView{flex:1 1 auto; min-height:0; display:flex; flex-direction:column;
+    margin:0; padding:0; background:none; border:none; border-radius:0;}
+  #scene{flex:1 1 auto; height:auto; min-height:0; border:none; border-radius:0;}
+  #scene.battle{height:auto;}
+  #townView{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;}
+  #menubar{flex:0 0 auto; display:flex; gap:7px; padding:8px 10px calc(8px + env(safe-area-inset-bottom)); z-index:30;
+    background:linear-gradient(180deg, rgba(36,27,56,.98), rgba(24,18,40,.98)); border-top:1px solid var(--line);}
+  #menubar .btn{flex:1; padding:10px 2px; font-size:13px; white-space:nowrap;}
+  #worldStatus{position:absolute; left:50%; transform:translateX(-50%); bottom:10px; top:auto; z-index:24;
+    margin:0; min-height:0; background:rgba(8,5,16,.72); border:1px solid rgba(53,42,82,.85);
+    padding:5px 14px; border-radius:16px; white-space:nowrap; max-width:92%;
+    overflow:hidden; text-overflow:ellipsis; pointer-events:none;}
+  #scene.battle #worldStatus{display:none;}
+  #portraits{bottom:78px;}
+  /* --- v4.1 actor staging --- */
+  .sprimg{height:104px;}
+  .npc{bottom:66px;}
+  .npc .sprimg{height:76px;}
+  .npcmon{bottom:66px;}
+  #npcLayer{z-index:4;}
+  #enemyLayer{z-index:5;}
+  #charLayer{z-index:6;}
+  #fxLayer{z-index:8;}
+  #scene.battle .char .sprimg{height:142px;}
+  #scene.battle .char[data-slot="0"] .sprimg{height:152px;}
+  #scene.battle .char[data-slot="1"] .sprimg{height:144px;}
+  #scene.battle .char[data-slot="2"] .sprimg{height:136px;}
+  #scene.battle .char[data-slot="3"] .sprimg{height:130px;}
+  #scene.battle .monimg{height:118px;}
+  #scene.battle .echar.boss .monimg{height:208px;}
+  #scene.battle .npc, #scene.battle .npcmon{opacity:0;}
+  .char .ctag{display:none;}
+  .char.lead .ctag{display:block;}
+  .npc .ctag{display:none;}
+  .echar.boss .ehp{display:none;}
+  #enrageRow{display:none; margin-top:5px;}
+  #enrageTxt{font-size:11px; font-weight:800; color:#ffb0a0; text-shadow:0 1px 3px #000;}
+  #enrageRow .bar{height:5px; margin-top:2px; background:rgba(0,0,0,.5);}
+  #enrageRow .bar i{background:linear-gradient(90deg,#e05d5d,#ff9a3d); display:block; height:100%; border-radius:3px;}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>⚜️ MYTHERA</h1>
-  <div class="sub">Idle Heroes</div>
-  <div id="greeting">Welcome, Traveler</div>
-</header>
-
-<div class="balancebar">
-  <div>
-    <div class="bal"><span id="balVal">0</span> <small>$MYTH</small></div>
-    <div class="rate">Idle income: <b id="rateVal">0</b> $MYTH / sec</div>
-    <div id="boostInfo"></div>
-  </div>
-  <div style="text-align:right;">
-    <div style="font-size:20px;">🏰</div>
-    <div class="rate">Party of <b id="partyVal" style="color:#fff;">0</b> heroes</div>
-  </div>
+<div id="app">
+<div id="hud">
+  <button id="hudAva" title="Character"><img id="hudAvaImg" alt=""></button>
+  <div class="hud-logo">⚜️ MYTHERA</div>
+  <div class="hud-bal"><div class="bal"><span id="balVal">0</span> <small>$MYTH</small></div></div>
+  <div class="hud-zone"><div class="zn" id="zoneName">Zone 1 — Sunmeadow Verge</div><div class="zd" id="zoneDist">0m / 120m</div></div>
 </div>
-
-<div class="season">🌙 Season I — Reign of the Hollow Sky · Heroes earn $MYTH every second, even while you rest</div>
-
-<div class="viewnav">
-  <button class="btn sel" id="navWorld">🌍 World</button>
-  <button class="btn" id="navTown">🏘️ Town</button>
-</div>
+<div id="zoneProg"><i id="zoneBar" style="width:0%"></i></div>
 
 <section id="worldView">
-  <div style="display:flex; justify-content:space-between; align-items:baseline;">
-    <b id="zoneName" style="color:var(--gold2);">Zone 1 — Sunmeadow Verge</b>
-    <span id="zoneDist" style="font-size:12px; color:var(--muted);">0m / 120m</span>
-  </div>
-  <div class="bar" style="margin:6px 0 10px;"><i id="zoneBar" style="width:0%"></i></div>
   <div id="scene">
     <div id="bgLayer"></div>
     <div id="farLayer"></div>
@@ -313,36 +349,20 @@
     <div class="scenelayer" id="npcLayer"></div>
     <div class="scenelayer" id="charLayer"></div>
     <div class="scenelayer" id="enemyLayer" style="pointer-events:none;"></div>
-    <div id="enrageWrap"><div id="enrageTxt">👹 ENRAGE 60s</div><div class="bar"><i id="enrageBar" style="width:100%"></i></div></div>
     <div id="battleUI">
       <div id="battleTop"><span id="waveTxt">Wave 1</span><span id="battleTimer">0:00</span><button id="autoBtn" class="on">AUTO ⚔️ ON</button></div>
-      <div id="bossBar"><div id="bossName">Boss</div><div class="bar"><i id="bossHpFill" style="width:100%"></i></div></div>
+      <div id="bossBar"><div id="bossName">Boss</div><div class="bar"><i id="bossHpFill" style="width:100%"></i></div><div id="enrageRow"><div id="enrageTxt">👹 ENRAGE 60s</div><div class="bar"><i id="enrageBar" style="width:100%"></i></div></div></div>
     </div>
     <div id="portraits"></div>
     <div id="combatLog"></div>
     <div id="victoryBanner"><div class="vb-title">⚔️ VICTORY ⚔️</div><div class="vb-sub" id="vbSub">Boss DEFEATED</div><div class="vb-loot" id="vbLoot"></div></div>
     <div class="scenelayer" id="fxLayer"></div>
+    <div id="worldStatus">🚶 Walking…</div>
   </div>
-  <div id="worldStatus">🚶 Walking…</div>
-  <div class="charpanel">
-    <div class="cp-ava" id="cpAva">🛡️</div>
-    <div class="cp-main">
-      <div><b id="cpName">—</b> · <span id="cpClass">—</span> · <span id="cpStars"></span></div>
-      <div>Character Lv <b id="cpLvl">1</b> · Party power <b id="cpPower">0</b></div>
-      <div class="bar"><i id="cpXpBar" style="width:0%"></i></div>
-      <div class="cp-stats" id="cpStats">⚔ ATK 0 · ❤ HP 0 · 💥 Crit 0%</div>
-    </div>
-  </div>
-  <div class="worldbtns">
-    <button class="btn" id="partyBtn">👥 Party</button>
-    <button class="btn" id="pauseBtn">⏸ Pause</button>
-    <button class="btn gold" id="townBtn">🏘️ Town</button>
-    <button class="btn" id="giftBtn" title="Daily bonus">🎁</button>
-  </div>
-  <div style="font-size:12px; color:var(--muted); margin-top:8px; text-align:center;">Your party walks the road on its own — tap a monster mid-fight to help. Town panels rest the walk.</div>
 </section>
 
 <div id="townView" style="display:none;">
+<div style="margin:12px 12px 0;"><button class="btn gold" id="backWorldBtn" style="width:100%;">🌍 Back to the Road</button></div>
 
 
 
@@ -377,11 +397,35 @@
 </section>
 </div><!-- /townView -->
 
-<footer>
-  <button class="btn small" id="resetBtn">⚙️ Reset save</button>
-  <div>MYTHERA — Idle Heroes · Prototype v4</div>
-  <div>Prototype — $MYTH here is an in-game balance only.</div>
-</footer>
+<div id="menubar">
+  <button class="btn" id="partyBtn">👥 Party</button>
+  <button class="btn" id="charBtn">🧙 Character</button>
+  <button class="btn" id="pauseBtn">⏸ Pause</button>
+  <button class="btn gold" id="townBtn">🏘️ Town</button>
+  <button class="btn" id="giftBtn" title="Daily bonus">🎁</button>
+</div>
+</div><!-- /app -->
+
+<div class="modal hidden" id="charModal">
+  <div class="box">
+    <h2>🧙 Character</h2>
+    <div id="greeting" style="font-size:13px; color:var(--gold2); margin-bottom:8px;">Welcome, Traveler</div>
+    <div class="charpanel" style="margin-top:0;">
+      <div class="cp-ava" id="cpAva">🛡️</div>
+      <div class="cp-main">
+        <div><b id="cpName">—</b> · <span id="cpClass">—</span> · <span id="cpStars"></span></div>
+        <div>Character Lv <b id="cpLvl">1</b> · Party power <b id="cpPower">0</b></div>
+        <div class="bar"><i id="cpXpBar" style="width:0%"></i></div>
+        <div class="cp-stats" id="cpStats">⚔ ATK 0 · ❤ HP 0 · 💥 Crit 0%</div>
+      </div>
+    </div>
+    <p style="text-align:left; margin-top:12px;">Idle income: <b style="color:#fff;"><span id="rateVal">0</span> $MYTH / sec</b><br>Heroes collected: <b style="color:#fff;" id="partyVal">0</b></p>
+    <div id="boostInfo"></div>
+    <button class="btn gold" id="charClose" style="width:100%;">Close</button>
+    <button class="btn small" id="resetBtn" style="margin-top:12px;">⚙️ Reset save</button>
+    <p style="margin-top:10px;">MYTHERA — Idle Heroes · Prototype v4.1<br>Prototype — $MYTH here is an in-game balance only.</p>
+  </div>
+</div>
 
 <div class="modal hidden" id="offlineModal">
   <div class="box">
@@ -980,7 +1024,7 @@ function gainCharXp(n){
 var W = {
   started:false, view:"world", paused:false, mode:"walk",
   heroes:[], enemies:[], npcs:[],
-  nextEnc:14, bossT:0, sceneW:360, lastHud:0, lastStatus:"", statusUntil:0,
+  nextEnc:14, bossT:0, sceneW:360, sceneH:640, lastHud:0, lastStatus:"", statusUntil:0,
   wave:0, fightT:0, autoSkills:true, bossLoot:0, bossShard:false
 };
 window.__MYTHERA = { S:function(){ return S; }, W:function(){ return W; } };
@@ -1008,13 +1052,14 @@ function buildPartySprites(){
     var h = HERO_BY_ID[id];
     var st = heroStats(h, S.heroes[id].lvl);
     var d = document.createElement("div");
-    d.className = "char";
+    d.className = "char" + (idx === 0 ? " lead" : "");
+    d.setAttribute("data-slot", idx);
     d.innerHTML = '<div class="ctag">' + (idx === 0 ? "⭐ " : "") + h.name.split(" ")[0].replace(",", "") + '</div>' +
       '<div class="chp"><i style="width:100%"></i></div>' + spriteHTML(h);
     layer.appendChild(d);
     var hp = (prev[id] !== undefined) ? Math.min(prev[id], st.hp) : st.hp;
     return { id:id, hp:hp, maxHp:st.hp, atkT:0.3 + idx * 0.15, skillT:2.2 + idx * 1.4, fxOff:0, el:d,
-             inner:d.querySelector(".spr"), hpFill:d.querySelector(".chp i"), sx:108 - idx * 46 };
+             inner:d.querySelector(".spr"), hpFill:d.querySelector(".chp i"), sx:216 - idx * 54 };
   });
   buildPortraits();
   renderWorldHud();
@@ -1033,7 +1078,7 @@ function spawnEnemy(def, isBoss, idx){
   var atk = Math.round(6 * atkMul * 10) / 10;
   var d = document.createElement("div");
   d.className = "echar" + (isBoss ? " boss" : "");
-  d.innerHTML = '<div class="etag">' + def.name + '</div>' +
+  d.innerHTML = (isBoss ? "" : '<div class="etag">' + def.name + '</div>') +
     '<div class="ehp"><i style="width:100%"></i></div>' + monsterHTML(def, isBoss);
   el("enemyLayer").appendChild(d);
   var e = { def:def, name:def.name, hp:hp, maxHp:hp, atk:atk, spd:def.spd || 0.7,
@@ -1080,6 +1125,9 @@ function lowestAlly(){
 }
 function lungeFx(inner){ if(!inner) return; inner.classList.add("lunge"); setTimeout(function(){ inner.classList.remove("lunge"); }, 170); }
 function hitFx(inner){ if(!inner) return; inner.classList.add("hit"); setTimeout(function(){ inner.classList.remove("hit"); }, 140); }
+/* y measured down from the scene top; SY(h) = h px above the scene floor,
+   so floaters/FX track the actors whatever the scene height is. */
+function SY(h){ return Math.max(24, (W.sceneH || 640) - h); }
 function floater(x, y, txt, cls){
   var f = document.createElement("div");
   f.className = "dmgf " + (cls || "");
@@ -1104,7 +1152,7 @@ function heroAttack(hh){
       low.hp = Math.min(low.maxHp, low.hp + heal);
       low.hpFill.style.width = Math.round(low.hp / low.maxHp * 100) + "%";
       lungeFx(hh.inner);
-      floater(low.sx, 175, "+" + heal + " ❤", "heal");
+      floater(low.sx, SY(245), "+" + heal + " ❤", "heal");
       return;
     }
   }
@@ -1118,7 +1166,7 @@ function damageEnemy(e, dmg, crit){
   if(e.dead) return;
   e.hp -= dmg;
   hitFx(e.inner);
-  floater(e.sx + (Math.random() * 16 - 8), 175, "-" + dmg, crit ? "crit" : "");
+  floater(e.sx + (Math.random() * 16 - 8), e.boss ? SY(285) : SY(195), "-" + dmg, crit ? "crit" : "");
   e.hpFill.style.width = Math.max(0, Math.round(e.hp / e.maxHp * 100)) + "%";
   if(e.hp <= 0) killEnemy(e);
 }
@@ -1133,14 +1181,14 @@ function killEnemy(e){
   S.adv.kills += 1;
   gainCharXp(e.boss ? 30 : 5);
   addXP(2);
-  floater(e.sx, 200, "+" + fmt(reward) + " $MYTH", "loot");
+  floater(e.sx, SY(160), "+" + fmt(reward) + " $MYTH", "loot");
   if(Math.random() < 0.12){
     var ids = Object.keys(S.heroes);
     if(ids.length){
       var sid = ids[Math.floor(Math.random() * ids.length)];
       var lv = addShards(sid, 1);
       if(e.boss) W.bossShard = true;
-      floater(e.sx, 218, "🔷 +1 Echo Shard", "loot");
+      floater(e.sx, SY(140), "🔷 +1 Echo Shard", "loot");
       if(lv > 0) toast(HERO_BY_ID[sid].name + " leveled up from shards!");
     }
   }
@@ -1157,12 +1205,12 @@ function enemyAttack(e){
   tgt.hp -= dmg;
   lungeFx(e.inner);
   hitFx(tgt.inner);
-  floater(tgt.sx, 175, "-" + dmg, "hurt");
+  floater(tgt.sx, SY(240), "-" + dmg, "hurt");
   tgt.hpFill.style.width = Math.max(0, Math.round(tgt.hp / tgt.maxHp * 100)) + "%";
   if(tgt.hp <= 0){
     tgt.hp = 0;
     tgt.el.classList.add("down");
-    floater(tgt.sx, 200, "💀 " + HERO_BY_ID[tgt.id].name.split(" ")[0].replace(",", "") + " is down!", "hurt");
+    floater(tgt.sx, SY(195), "💀 " + HERO_BY_ID[tgt.id].name.split(" ")[0].replace(",", "") + " is down!", "hurt");
   }
   if(!aliveHeroes().length) defeat("Your party was overwhelmed in " + zoneDef().name + ".");
 }
@@ -1329,7 +1377,7 @@ function hitSkill(hh, e, mult, crit){
   var st = heroStats(HERO_BY_ID[hh.id], S.heroes[hh.id].lvl);
   var before = e.hp;
   damageEnemy(e, dmgNum(st.atk * mult, crit), crit);
-  if(crit) floater(e.sx, 146, "CRIT!", "bigcrit");
+  if(crit) floater(e.sx, e.boss ? SY(305) : SY(230), "CRIT!", "bigcrit");
   return Math.max(0, Math.round(before - Math.max(0, e.hp)));
 }
 function castSkill(hh){
@@ -1347,8 +1395,8 @@ function castSkill(hh){
       if(e.dead || e.hp <= 0) return;
       total += hitSkill(hh, e, 1.7, false);
       e.stunT = Math.max(e.stunT || 0, 1.4);
-      burst(e.sx, 252, "#cbb590", 5, 40);
-      fxDone(fxEl("fxbolt", e.sx - 8, 118), 210);
+      burst(e.sx, SY(40), "#cbb590", 5, 40);
+      fxDone(fxEl("fxbolt", e.sx - 8, SY(300)), 210);
     });
     if(total > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Shield Slam! " + fmt(total) + " damage — enemies stunned!</span>");
   } else if(h.cls === "Ranger"){
@@ -1358,11 +1406,11 @@ function castSkill(hh){
       n++;
       if(alive.length){
         var t = alive[Math.floor(Math.random() * alive.length)];
-        var a = fxEl("fxarrow", t.sx + (Math.random() * 36 - 18), 26);
+        var a = fxEl("fxarrow", t.sx + (Math.random() * 36 - 18), SY(430));
         if(a){
           a.style.transform = "rotate(38deg)";
           a.style.transition = "top .24s ease-in";
-          requestAnimationFrame(function(){ a.style.top = "212px"; });
+          requestAnimationFrame(function(){ a.style.top = SY(190) + "px"; });
           fxDone(a, 300);
         }
         tot += hitSkill(hh, t, 0.3, Math.random() < 0.15);
@@ -1375,16 +1423,16 @@ function castSkill(hh){
   } else if(h.cls === "Mage"){
     var tgt = highestHpEnemy();
     if(!tgt){ hh.skillT = 1; return; }
-    var m = fxEl("fxmeteor", tgt.sx + 90, -12);
+    var m = fxEl("fxmeteor", tgt.sx + 90, SY(480));
     if(m){
       m.style.transition = "left .55s ease-in, top .55s ease-in";
-      requestAnimationFrame(function(){ m.style.left = (tgt.sx - 18) + "px"; m.style.top = "148px"; });
+      requestAnimationFrame(function(){ m.style.left = (tgt.sx - 18) + "px"; m.style.top = SY(220) + "px"; });
     }
     setTimeout(function(){
       fxDone(m, 0);
       shakeScene();
-      burst(tgt.sx, 215, "#ff9a3d", 9, 62);
-      burst(tgt.sx, 215, "#ffd34d", 5, 40);
+      burst(tgt.sx, SY(150), "#ff9a3d", 9, 62);
+      burst(tgt.sx, SY(150), "#ffd34d", 5, 40);
       var tot2 = hitSkill(hh, tgt, 3.1, true);
       W.enemies.slice().forEach(function(e){ if(e !== tgt && !e.dead && e.hp > 0) tot2 += hitSkill(hh, e, 1.0, false); });
       if(tot2 > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Meteor! " + fmt(tot2) + " damage</span>");
@@ -1394,10 +1442,10 @@ function castSkill(hh){
     if(!t2){ hh.skillT = 1; return; }
     hh.el.style.opacity = "0";
     setTimeout(function(){
-      var slot = 168 - W.heroes.indexOf(hh) * 52;
+      var slot = Math.round(W.sceneW * 0.32) - W.heroes.indexOf(hh) * 38;
       hh.fxOff = (t2.sx - 86) - slot;
-      fxDone(fxEl("fxslash", t2.sx - 37, 196), 250);
-      burst(t2.sx, 210, "#c07dff", 6, 42);
+      fxDone(fxEl("fxslash", t2.sx - 37, SY(215)), 250);
+      burst(t2.sx, SY(175), "#c07dff", 6, 42);
       var tot3 = hitSkill(hh, t2, 3.4, true);
       if(tot3 > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Assassinate! " + fmt(tot3) + " damage</span>");
       setTimeout(function(){ hh.fxOff = 0; hh.el.style.opacity = ""; }, 430);
@@ -1412,10 +1460,10 @@ function castSkill(hh){
       a.hp += real;
       totH += real;
       a.hpFill.style.width = Math.round(a.hp / a.maxHp * 100) + "%";
-      floater(a.sx, 165, "+" + real + " ❤", "heal");
-      var bm = fxEl("fxbeam", a.sx - 13, 58);
-      if(bm){ bm.style.height = "215px"; fxDone(bm, 620); }
-      burst(a.sx, 195, "#ffe9a8", 3, 30);
+      floater(a.sx, SY(255), "+" + real + " ❤", "heal");
+      var bm = fxEl("fxbeam", a.sx - 13, SY(305));
+      if(bm){ bm.style.height = "245px"; fxDone(bm, 620); }
+      burst(a.sx, SY(165), "#ffe9a8", 3, 30);
     });
     if(totH > 0) battleLog("<span class='lg-skill'>" + firstName(h) + " used Radiant Heal! +" + fmt(totH) + " HP to the party</span>");
     else hh.skillT = 1.5;
@@ -1691,6 +1739,8 @@ function renderWorldHud(){
     var lead = HERO_BY_ID[ids[0]];
     var st = heroStats(lead, S.heroes[lead.id].lvl);
     el("cpAva").innerHTML = '<img src="' + heroArt(lead.cls) + '" alt="" style="height:46px; width:auto;">';
+    var ha = el("hudAvaImg");
+    if(ha && ha.getAttribute("src") !== heroArt(lead.cls)) ha.src = heroArt(lead.cls);
     el("cpName").textContent = lead.name;
     el("cpClass").textContent = lead.cls;
     var cs = el("cpStars");
@@ -1707,6 +1757,7 @@ function renderWorldHud(){
 function renderWorldFrame(){
   var sc = el("scene");
   W.sceneW = sc.clientWidth || 360;
+  W.sceneH = sc.clientHeight || 640;
   var camX = S.adv.dist * PXU;
   el("farLayer").style.backgroundPositionX = Math.round(-camX * 0.3) + "px";
   el("groundLayer").style.backgroundPositionX = Math.round(-camX) + "px";
@@ -1717,17 +1768,31 @@ function renderWorldFrame(){
   var inBattle = (W.mode === "fight" || W.mode === "boss" || W.mode === "clear");
   if(inBattle !== sc.classList.contains("battle")) sc.classList.toggle("battle", inBattle);
   W.heroes.forEach(function(hh, idx){
-    hh.sx = inBattle ? (192 - idx * 50) + (hh.fxOff || 0) : 108 - idx * 46;
+    if(inBattle){
+      hh.sx = Math.round(W.sceneW * 0.32) - idx * 38 + (hh.fxOff || 0);
+      hh.el.style.bottom = (18 + (idx % 2) * 22 + Math.floor(idx / 2) * 6) + "px";
+    } else {
+      hh.sx = 216 - idx * 54;
+      hh.el.style.bottom = "";
+    }
     hh.el.style.left = hh.sx + "px";
-    hh.el.style.zIndex = 10 + idx;
+    hh.el.style.zIndex = 10 + (3 - idx);
   });
   var visIdx = 0;
   W.enemies.forEach(function(e){
-    if(inBattle && !e.dead){
-      e.sx = e.boss ? W.sceneW - 128 : W.sceneW - 92 - visIdx * 66;
+    if(e.dead){ e.el.style.left = e.sx + "px"; return; }
+    if(inBattle){
+      if(e.boss){ e.sx = W.sceneW - 96; e.el.style.bottom = "16px"; }
+      else {
+        e.sx = W.sceneW - 74 - visIdx * 64;
+        e.el.style.bottom = (18 + (visIdx % 2) * 30) + "px";
+      }
       visIdx++;
+      e.el.style.display = "";
     } else {
-      e.sx = 108 + (e.x - S.adv.dist) * PXU;
+      e.sx = 216 + (e.x - S.adv.dist) * PXU;
+      e.el.style.bottom = "";
+      e.el.style.display = (e.sx > W.sceneW + 50 || e.sx < -110) ? "none" : "";
     }
     e.el.style.left = e.sx + "px";
   });
@@ -1743,15 +1808,15 @@ function renderWorldFrame(){
       el("bossName").textContent = "👹 " + boss.name;
       el("bossHpFill").style.width = Math.max(0, Math.round(boss.hp / boss.maxHp * 100)) + "%";
     } else bb.style.display = "none";
+    el("enrageRow").style.display = (W.mode === "boss" && boss) ? "block" : "none";
     updatePortraits();
   }
   W.npcs.forEach(function(n){
-    n.sx = 108 + (n.x - S.adv.dist) * PXU;
+    n.sx = 216 + (n.x - S.adv.dist) * PXU;
     n.el.style.left = n.sx + "px";
     n.el.style.display = (n.sx < -70 || n.sx > W.sceneW + 70) ? "none" : "";
-    if(n.monEl) n.monEl.style.left = (108 + (n.monX - S.adv.dist) * PXU) + "px";
+    if(n.monEl) n.monEl.style.left = (216 + (n.monX - S.adv.dist) * PXU) + "px";
   });
-  el("enrageWrap").style.display = (W.mode === "boss") ? "block" : "none";
 }
 var lastFrameTs = 0;
 function worldLoop(ts){
@@ -1784,9 +1849,7 @@ function setView(v){
   W.view = v;
   el("worldView").style.display = v === "world" ? "" : "none";
   el("townView").style.display = v === "town" ? "" : "none";
-  el("navWorld").className = "btn" + (v === "world" ? " sel" : "");
-  el("navTown").className = "btn" + (v === "town" ? " sel" : "");
-  window.scrollTo(0, 0);
+  el("townBtn").textContent = v === "town" ? "🌍 World" : "🏘️ Town";
 }
 function openParty(){
   var ids = partyIds();
@@ -1831,9 +1894,11 @@ function initWorld(){
   buildPartySprites();
   spawnNPCs();
   W.started = true;
-  el("navWorld").addEventListener("click", function(){ setView("world"); });
-  el("navTown").addEventListener("click", function(){ setView("town"); });
-  el("townBtn").addEventListener("click", function(){ setView("town"); });
+  el("townBtn").addEventListener("click", function(){ setView(W.view === "town" ? "world" : "town"); });
+  el("backWorldBtn").addEventListener("click", function(){ setView("world"); });
+  el("charBtn").addEventListener("click", function(){ el("charModal").className = "modal"; });
+  el("hudAva").addEventListener("click", function(){ el("charModal").className = "modal"; });
+  el("charClose").addEventListener("click", function(){ el("charModal").className = "modal hidden"; });
   el("pauseBtn").addEventListener("click", function(){
     W.paused = !W.paused;
     el("pauseBtn").textContent = W.paused ? "▶ Resume" : "⏸ Pause";
