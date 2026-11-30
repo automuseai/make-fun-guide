@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MYTHERA — Idle Heroes</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0d0a16; --bg2:#14101f; --panel:#1b1529; --panel2:#241b38;
+    --line:#352a52; --gold:#e8b34b; --gold2:#f5cf7d; --txt:#ece7f7; --muted:#9a8fb8;
+    --s1:#9aa0a6; --s2:#57c46a; --s3:#4aa3ff; --s4:#b06ee8; --s5:#ffb020;
+    --good:#57c46a; --bad:#e05d5d;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:radial-gradient(120% 60% at 50% -10%, #2a1e47 0%, var(--bg) 55%) fixed, var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    max-width:480px; margin:0 auto; min-height:100vh; padding-bottom:28px;
+  }
+  h1,h2,.serif{font-family:Georgia,"Times New Roman",serif; letter-spacing:.5px;}
+  header{padding:16px 16px 4px; text-align:center;}
+  header h1{margin:0; font-size:30px; color:var(--gold); text-shadow:0 0 18px rgba(232,179,75,.35);}
+  header .sub{color:var(--muted); font-size:12px; letter-spacing:3px; text-transform:uppercase; margin-top:2px;}
+  #greeting{margin-top:8px; font-size:14px; color:var(--gold2);}
+  .balancebar{
+    position:sticky; top:0; z-index:20; margin:12px 12px 0; padding:12px 14px;
+    background:linear-gradient(180deg, rgba(36,27,56,.97), rgba(27,21,41,.97));
+    border:1px solid var(--line); border-radius:14px; backdrop-filter:blur(4px);
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);
+  }
+  .balancebar .bal{font-size:24px; font-weight:800; color:#fff; line-height:1;}
+  .balancebar .bal small{font-size:13px; color:var(--gold); font-weight:700;}
+  .balancebar .rate{font-size:12px; color:var(--muted); margin-top:4px;}
+  .balancebar .rate b{color:var(--good);}
+  .season{
+    margin:12px; padding:9px 12px; border-radius:10px; text-align:center; font-size:13px;
+    background:linear-gradient(90deg, rgba(176,110,232,.16), rgba(232,179,75,.16));
+    border:1px solid var(--line); color:var(--gold2);
+  }
+  section{margin:14px 12px 0; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px;}
+  section h2{margin:0 0 10px; font-size:17px; color:var(--gold2);}
+  section h2 .hint{font-family:inherit; font-size:11px; color:var(--muted); letter-spacing:0; float:right; margin-top:4px;}
+  /* TAP */
+  .tapwrap{text-align:center; padding:6px 0 2px; position:relative;}
+  #tapBtn{
+    width:168px; height:168px; border-radius:50%; border:3px solid var(--gold);
+    background:radial-gradient(circle at 50% 32%, #4a3672 0%, #2b1d49 58%, #1c1332 100%);
+    color:#fff; font-size:52px; cursor:pointer; position:relative;
+    box-shadow:0 0 34px rgba(232,179,75,.28), inset 0 0 26px rgba(0,0,0,.55);
+    transition:transform .06s ease; user-select:none; touch-action:manipulation;
+  }
+  #tapBtn:active{transform:scale(.94);}
+  #tapBtn .taplabel{display:block; font-size:14px; letter-spacing:2px; color:var(--gold2); font-family:Georgia,serif; margin-top:2px;}
+  .tapinfo{color:var(--muted); font-size:13px; margin-top:10px;}
+  .tapinfo b{color:#fff;}
+  .floaty{
+    position:absolute; pointer-events:none; font-weight:800; color:var(--gold2);
+    text-shadow:0 2px 6px rgba(0,0,0,.7); animation:rise 0.9s ease-out forwards; font-size:18px; z-index:5;
+  }
+  @keyframes rise{from{opacity:1; transform:translateY(0) scale(1);} to{opacity:0; transform:translateY(-72px) scale(1.15);}}
+  /* BUTTONS */
+  button{font-family:inherit;}
+  .btn{
+    background:linear-gradient(180deg,#3a2a5e,#2a1e47); color:var(--txt);
+    border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:14px;
+    cursor:pointer; font-weight:600;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{background:linear-gradient(180deg,#a8791f,#7d5a14); border-color:#c99b3a; color:#fff;}
+  .btn:disabled{opacity:.42; cursor:not-allowed;}
+  .btn.small{padding:7px 10px; font-size:13px;}
+  .row{display:flex; gap:8px;}
+  .row .btn{flex:1;}
+  /* DAILY */
+  .quest{display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid rgba(53,42,82,.6);}
+  .quest:first-of-type{border-top:none;}
+  .quest .qicon{font-size:20px; width:28px; text-align:center;}
+  .quest .qbody{flex:1;}
+  .quest .qname{font-size:14px;}
+  .quest .qprog{font-size:12px; color:var(--muted);}
+  .bar{height:6px; background:#0f0b1a; border-radius:3px; margin-top:5px; overflow:hidden;}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,#7d5a14,var(--gold)); border-radius:3px;}
+  /* SUMMON */
+  .odds{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 12px;}
+  .odds span{font-size:12px; padding:4px 8px; border-radius:20px; background:var(--panel2); border:1px solid var(--line);}
+  #summonResults{display:none; margin-top:12px;}
+  #summonResults .resgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:8px;}
+  .rescard{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px 6px; text-align:center; font-size:12px; animation:pop .35s ease;}
+  .rescard .ricon{font-size:26px;}
+  .rescard .rname{font-weight:700; margin-top:3px; font-size:12px; line-height:1.25;}
+  .rescard .rtag{font-size:11px; margin-top:2px;}
+  @keyframes pop{from{transform:scale(.7); opacity:0;} to{transform:scale(1); opacity:1;}}
+  /* ROSTER */
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .card{background:var(--panel2); border:1px solid var(--line); border-top:3px solid var(--line); border-radius:12px; padding:11px 10px; text-align:center;}
+  .card .icon{font-size:38px; line-height:1.1;}
+  .card .name{font-weight:700; font-size:14px; margin-top:4px; line-height:1.25;}
+  .card .epithet{font-size:11px; color:var(--muted); font-style:italic; min-height:14px;}
+  .card .stars{font-size:13px; margin-top:3px; letter-spacing:1px;}
+  .card .meta{font-size:12px; color:var(--muted); margin-top:5px; line-height:1.5;}
+  .card .meta b{color:#fff;}
+  .card .inc{color:var(--good); font-weight:700;}
+  .card .btn{width:100%; margin-top:8px;}
+  .card.locked{opacity:.55;}
+  .card.locked .icon{filter:grayscale(1);}
+  .st1{color:var(--s1);} .st2{color:var(--s2);} .st3{color:var(--s3);} .st4{color:var(--s4);} .st5{color:var(--s5);}
+  .card.b1{border-top-color:var(--s1);} .card.b2{border-top-color:var(--s2);} .card.b3{border-top-color:var(--s3);}
+  .card.b4{border-top-color:var(--s4);} .card.b5{border-top-color:var(--s5);}
+  /* MODAL / TOAST */
+  .modal{position:fixed; inset:0; background:rgba(5,3,10,.78); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;}
+  .modal.hidden{display:none;}
+  .modal .box{background:var(--panel2); border:1px solid var(--gold); border-radius:16px; padding:22px 18px; max-width:340px; width:100%; text-align:center; box-shadow:0 0 40px rgba(232,179,75,.25);}
+  .modal .box h2{margin:0 0 6px; color:var(--gold);}
+  .modal .amount{font-size:30px; font-weight:800; color:#fff; margin:10px 0;}
+  .modal p{color:var(--muted); font-size:13px; margin:4px 0 14px;}
+  #toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+    background:#2e2148; border:1px solid var(--gold); color:#fff; padding:10px 16px; border-radius:24px;
+    font-size:14px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:60; max-width:88%; text-align:center;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  /* PASS */
+  .passhead{display:flex; align-items:center; gap:10px; margin-bottom:4px;}
+  .passhead .lvl{font-size:26px; font-weight:800; color:#fff; background:var(--panel2); border:1px solid var(--gold); border-radius:12px; padding:6px 12px; min-width:52px; text-align:center;}
+  .passhead .pinfo{flex:1; font-size:12px; color:var(--muted); line-height:1.45;}
+  .passhead .pinfo b{color:#fff; font-size:14px;}
+  .passcols{display:flex; gap:6px; margin-top:10px;}
+  .passcols div{flex:1; text-align:center; font-size:11px; letter-spacing:1px; color:var(--muted);}
+  .passcols div:first-child{width:30px; flex:none;}
+  .passrow{display:flex; align-items:stretch; gap:6px; margin-top:6px;}
+  .passrow .ptier{width:30px; display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--gold2); background:var(--panel2); border:1px solid var(--line); border-radius:8px; font-size:13px;}
+  .pcell{flex:1; background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:6px 8px; display:flex; align-items:center; gap:6px; font-size:12px;}
+  .pcell.royal{border-color:#6b5518;}
+  .pcell .ric{font-size:17px;}
+  .pcell .rinf{flex:1; line-height:1.3;}
+  .pcell .btn{padding:5px 8px; font-size:11px; width:auto; margin-top:0;}
+  .pcell.done{opacity:.6;}
+  /* SHOP */
+  .invbox{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-bottom:12px; font-size:13px;}
+  .invrow{display:flex; align-items:center; gap:8px; padding:5px 0;}
+  .invrow .grow{flex:1;}
+  .pricebtns{display:flex; gap:6px; margin-top:8px;}
+  .pricebtns .btn{flex:1; padding:8px 6px; font-size:13px;}
+  #boostInfo{display:none; margin-top:5px; font-size:12px; color:var(--s5); font-weight:700;}
+  /* CHECKOUT */
+  .btn.sel{border-color:var(--gold); background:linear-gradient(180deg,#5a4310,#3a2c08); color:#fff;}
+  .demonote{font-size:12px; color:var(--s5); border:1px dashed #6b5518; border-radius:8px; padding:8px; margin:12px 0;}
+  .modal .prodname{font-size:16px; font-weight:700; color:#fff; margin-bottom:12px;}
+  footer{margin:18px 12px 0; text-align:center; color:var(--muted); font-size:12px; line-height:1.6;}
+  footer .btn{margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚜️ MYTHERA</h1>
+  <div class="sub">Idle Heroes</div>
+  <div id="greeting">Welcome, Traveler</div>
+</header>
+
+<div class="balancebar">
+  <div>
+    <div class="bal"><span id="balVal">0</span> <small>$MYTH</small></div>
+    <div class="rate">Idle income: <b id="rateVal">0</b> $MYTH / sec</div>
+    <div id="boostInfo"></div>
+  </div>
+  <div style="text-align:right;">
+    <div style="font-size:20px;">🏰</div>
+    <div class="rate">Party of <b id="partyVal" style="color:#fff;">0</b> heroes</div>
+  </div>
+</div>
+
+<div class="season">🌙 Season I — Reign of the Hollow Sky · Heroes earn $MYTH every second, even while you rest</div>
+
+<section>
+  <div class="tapwrap" id="tapWrap">
+    <button id="tapBtn">⚔️<span class="taplabel">STRIKE</span></button>
+    <div class="tapinfo">Each strike earns <b id="tapVal">1</b> $MYTH</div>
+  </div>
+</section>
+
+<section>
+  <h2>🎁 Daily Gifts &amp; Quests <span class="hint">reset every day</span></h2>
+  <div class="row" style="margin-bottom:6px;">
+    <button class="btn gold" id="dailyBtn">🎁 Claim daily bonus · +750 $MYTH</button>
+  </div>
+  <div id="questList"></div>
+</section>
+
+<section>
+  <h2>👑 Royal Pass — Season I <span class="hint">20 tiers · 2 tracks</span></h2>
+  <div class="passhead">
+    <div class="lvl" id="passTier">0</div>
+    <div class="pinfo">
+      <b>Pass Level</b> · <span id="passXpTxt">0 XP</span><br>
+      <span id="passNextTxt">Earn XP by playing: strikes, summons, level-ups, quests.</span>
+      <div class="bar"><i id="passBar" style="width:0%"></i></div>
+    </div>
+  </div>
+  <div id="passBuyRow">
+    <button class="btn gold" id="buyPassBtn" style="width:100%;">👑 Unlock Royal Pass · 250 ⭐ / 1.2 TON</button>
+    <div style="font-size:12px; color:var(--muted); margin-top:6px;">Unlocks the ROYAL reward track for all 20 tiers — including tiers you have already passed.</div>
+  </div>
+  <div class="passcols"><div></div><div>FREE TRACK</div><div>ROYAL TRACK 👑</div></div>
+  <div id="passList"></div>
+</section>
+
+<section>
+  <h2>🔮 Summoning Circle <span class="hint">pity: ★5 guaranteed by summon #50</span></h2>
+  <div style="font-size:13px; color:var(--muted);">Call a hero to your banner. Duplicates become <b style="color:#fff;">echo shards</b> — every 2 shards raise that hero by +1 level automatically.</div>
+  <div class="odds">
+    <span class="st1">★1 · 44%</span>
+    <span class="st2">★2 · 30%</span>
+    <span class="st3">★3 · 17%</span>
+    <span class="st4">★4 · 6.5%</span>
+    <span class="st5">★5 · 2.5%</span>
+  </div>
+  <div class="row">
+    <button class="btn gold" id="summon1">Summon ×1 · 1,000</button>
+    <button class="btn gold" id="summon10">Summon ×10 · 9,000</button>
+  </div>
+  <div style="font-size:12px; color:var(--muted); margin-top:8px;">×10 summons guarantee at least one ★3 or higher.</div>
+  <div class="row" style="margin-top:10px;">
+    <button class="btn" id="ticketSummon1">🎟️ Ticket ×1 (<span id="ticketCount">0</span>)</button>
+    <button class="btn" id="ticketSummon10">🎟️ Tickets ×10</button>
+  </div>
+  <div id="summonResults"><div class="resgrid" id="resGrid"></div></div>
+</section>
+
+<section>
+  <h2>🛒 Royal Shop <span class="hint">pay with ⭐ Stars or 💎 TON</span></h2>
+  <div class="invbox" id="invBox"></div>
+  <div class="grid" id="shopGrid"></div>
+  <div style="font-size:12px; color:var(--muted); margin-top:10px;">Prices are prototype placeholders. Real payments (Telegram Stars / TON) activate once the bot is connected — checkout is a demo until then.</div>
+</section>
+
+<section>
+  <h2>🛡️ Hero Roster</h2>
+  <div class="grid" id="roster"></div>
+</section>
+
+<footer>
+  <button class="btn small" id="resetBtn">⚙️ Reset save</button>
+  <div>MYTHERA — Idle Heroes · Prototype v2</div>
+  <div>Prototype — $MYTH here is an in-game balance only.</div>
+</footer>
+
+<div class="modal hidden" id="offlineModal">
+  <div class="box">
+    <h2>🌙 While You Were Away</h2>
+    <p>Your heroes kept watch over Mythera and gathered:</p>
+    <div class="amount">+<span id="offlineAmt">0</span> $MYTH</div>
+    <p id="offlineTime"></p>
+    <button class="btn gold" id="offlineCollect" style="width:100%;">Collect</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="checkoutModal">
+  <div class="box">
+    <h2>🧾 Checkout</h2>
+    <div class="prodname" id="coName">Item</div>
+    <div class="row">
+      <button class="btn" id="coMethodStars">⭐ Telegram Stars</button>
+      <button class="btn" id="coMethodTon">💎 TON</button>
+    </div>
+    <div class="amount" id="coPrice">0</div>
+    <div class="demonote">Pembayaran demo — pembayaran asli aktif setelah bot terhubung.</div>
+    <div class="row">
+      <button class="btn" id="coCancel">Cancel</button>
+      <button class="btn gold" id="coConfirm">✅ Confirm (Demo)</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================== DATA ============================== */
+var MAX_LEVEL = 50;
+var SUMMON_COST = 1000, SUMMON10_COST = 9000;
+var DAILY_BONUS = 750, START_BALANCE = 250;
+var OFFLINE_CAP_SEC = 8 * 3600;
+
+var HEROES = [
+  {id:"tovin",   name:"Tovin Ashmark",          cls:"Knight", star:1, base:0.5,  costBase:25,    icon:"🛡️", epithet:"Shield-bearer of the Low Roads"},
+  {id:"lessa",   name:"Lessa Quickstring",      cls:"Ranger", star:1, base:0.6,  costBase:30,    icon:"🏹", epithet:"Fox of the Pinewood"},
+  {id:"orin",    name:"Orin Duskveil",          cls:"Rogue",  star:2, base:2.2,  costBase:120,   icon:"🗡️", epithet:"The Polite Cutpurse"},
+  {id:"odelle",  name:"Sister Odelle",          cls:"Cleric", star:2, base:2.0,  costBase:110,   icon:"🕯️", epithet:"Keeper of the Ninth Bell"},
+  {id:"faye",    name:"Faye Cinderveil",        cls:"Mage",   star:2, base:2.4,  costBase:130,   icon:"🔥", epithet:"Apprentice of Ashes"},
+  {id:"ronan",   name:"Ronan Greycloak",        cls:"Ranger", star:3, base:8.5,  costBase:550,   icon:"🐺", epithet:"Warden of the Wolfwood"},
+  {id:"kaida",   name:"Kaida Stormreef",        cls:"Mage",   star:3, base:9.0,  costBase:600,   icon:"🌩️", epithet:"Voice of the Drowned Sky"},
+  {id:"isolde",  name:"Lady Isolde Vane",       cls:"Knight", star:4, base:35,   costBase:3000,  icon:"🌹", epithet:"The Thorn Duelist"},
+  {id:"zul",     name:"Zul, the Thousand-Eyed", cls:"Rogue",  star:4, base:38,   costBase:3200,  icon:"👁️", epithet:"Broker of Secrets"},
+  {id:"aurelith",name:"Aurelith, the Dawn Wyrm",cls:"Mage",   star:5, base:160,  costBase:15000, icon:"🐉", epithet:"First Flame of Morning"},
+  {id:"nyxara",  name:"Nyxara, Hollow Sky Queen",cls:"Cleric",star:5, base:170,  costBase:16000, icon:"🌙", epithet:"She Who Reigns Below the Stars"}
+];
+var HERO_BY_ID = {};
+HEROES.forEach(function(h){ HERO_BY_ID[h.id] = h; });
+
+var ODDS = [ /* [star, weight] */
+  [1, 44], [2, 30], [3, 17], [4, 6.5], [5, 2.5]
+];
+
+var QUESTS = [
+  {id:"taps",     icon:"👆", name:"Strike 100 times",        target:100, reward:150},
+  {id:"summons",  icon:"🔮", name:"Summon 1 hero",           target:1,   reward:300},
+  {id:"levelups", icon:"⬆️", name:"Level up heroes 3 times", target:3,   reward:200}
+];
+
+/* ============================== PASS & SHOP DATA ============================== */
+/* Placeholder pricing/economy — tuned at go-live (see README). */
+var PASS_XP_PER_TIER = 50, PASS_MAX_TIER = 20;
+var XP_TAP = 1, XP_SUMMON = 10, XP_LEVELUP = 8, XP_DAILY = 15, XP_QUEST = 20;
+var PASS_PRODUCT = { id:"royalpass", name:"👑 Royal Pass — Season I", stars:250, ton:1.2 };
+
+function rw(kind, amt, hours){ return { kind:kind, amt:amt || 0, hours:hours || 0 }; }
+function rwLabel(r){
+  if(r.kind === "myth") return "+" + fmt(r.amt) + " $MYTH";
+  if(r.kind === "ticket") return "🎟️ Ticket ×" + r.amt;
+  if(r.kind === "booster") return "⚡ Booster ×2 · " + r.hours + "h";
+  if(r.kind === "shards") return "🔷 Shards ×" + r.amt;
+  return "🎁 Reward";
+}
+function rwIcon(r){
+  if(r.kind === "myth") return "💰";
+  if(r.kind === "ticket") return "🎟️";
+  if(r.kind === "booster") return "⚡";
+  if(r.kind === "shards") return "🔷";
+  return "🎁";
+}
+/* PASS_TIERS[tier-1] = { free: reward, royal: reward } — reward kinds:
+   myth (amt $MYTH) · ticket (amt tickets) · booster (hours) · shards (amt) */
+var PASS_TIERS = [
+  {free:rw("myth",200),    royal:rw("myth",500)},
+  {free:rw("myth",250),    royal:rw("ticket",1)},
+  {free:rw("shards",2),    royal:rw("myth",750)},
+  {free:rw("myth",300),    royal:rw("shards",5)},
+  {free:rw("ticket",1),    royal:rw("booster",0,1)},
+  {free:rw("myth",400),    royal:rw("myth",1000)},
+  {free:rw("shards",3),    royal:rw("ticket",2)},
+  {free:rw("booster",0,1), royal:rw("shards",6)},
+  {free:rw("myth",500),    royal:rw("myth",1500)},
+  {free:rw("ticket",1),    royal:rw("booster",0,24)},
+  {free:rw("myth",600),    royal:rw("ticket",2)},
+  {free:rw("shards",4),    royal:rw("myth",2000)},
+  {free:rw("myth",750),    royal:rw("shards",8)},
+  {free:rw("booster",0,1), royal:rw("booster",0,1)},
+  {free:rw("ticket",2),    royal:rw("ticket",3)},
+  {free:rw("myth",900),    royal:rw("myth",3000)},
+  {free:rw("shards",5),    royal:rw("shards",10)},
+  {free:rw("myth",1100),   royal:rw("booster",0,1)},
+  {free:rw("booster",0,1), royal:rw("ticket",3)},
+  {free:rw("ticket",3),    royal:rw("myth",5000)}
+];
+
+var SHOP_ITEMS = [
+  {id:"ticket1",  icon:"🎟️", name:"Summon Ticket ×1",    desc:"One free summon at the Circle.",             stars:50,   ton:0.25, kind:"ticket",  amt:1},
+  {id:"ticket10", icon:"🎟️", name:"Summon Ticket ×10",   desc:"Ten free summons — the value bundle.",       stars:450,  ton:2.2,  kind:"ticket",  amt:10},
+  {id:"boost1h",  icon:"⚡", name:"Income Booster · 1h",  desc:"×2 income for 1 hour — idle & offline too.", stars:75,  ton:0.35, kind:"booster", hours:1},
+  {id:"boost24h", icon:"⚡", name:"Income Booster · 24h", desc:"×2 income for a full day — idle & offline.", stars:300,  ton:1.4,  kind:"booster", hours:24},
+  {id:"myth_s",   icon:"💰", name:"$MYTH Pouch",          desc:"+10,000 $MYTH, instantly.",                   stars:100,  ton:0.5,  kind:"myth",    amt:10000},
+  {id:"myth_m",   icon:"💰", name:"$MYTH Chest",          desc:"+50,000 $MYTH, instantly.",                   stars:400,  ton:2.0,  kind:"myth",    amt:50000},
+  {id:"myth_l",   icon:"👑", name:"$MYTH Royal Vault",    desc:"+250,000 $MYTH, instantly.",                  stars:1500, ton:7.0,  kind:"myth",    amt:250000},
+  {id:"shards10", icon:"🔷", name:"Echo Shard Bundle",    desc:"10 echo shards to random owned heroes — every 2 shards = +1 level.", stars:200, ton:1.0, kind:"shards", amt:10}
+];
+var SHOP_BY_ID = {};
+SHOP_ITEMS.forEach(function(it){ SHOP_BY_ID[it.id] = it; });
+
+/* ============================== STATE ============================== */
+var SAVE_KEY = "mythera_save_v2";
+var SAVE_KEY_V1 = "mythera_save_v1";
+
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+}
+function defaultState(){
+  return {
+    v: 2,
+    balance: START_BALANCE,
+    heroes: { tovin: {lvl:1, shards:0} },   /* free starter hero */
+    pity: 0,
+    totalSummons: 0,
+    totalTaps: 0,
+    lastSeen: Date.now(),
+    day: todayStr(),
+    dailyClaimed: "",
+    dq: { taps:0, summons:0, levelups:0 },
+    questDone: {},
+    pass: { xp:0, royal:false, claimedFree:{}, claimedRoyal:{} },
+    inv: { tickets:0, boost1h:0, boost24h:0 },
+    boosterUntil: 0
+  };
+}
+var S = defaultState();
+var resetting = false;   /* set by the reset button so unload/interval saves cannot resurrect a deleted save */
+
+function save(){
+  if(resetting) return;
+  try {
+    S.lastSeen = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+  } catch(e){ /* storage unavailable — play session-only */ }
+}
+function normalize(){
+  var d = defaultState();
+  if(!S.pass) S.pass = d.pass;
+  if(typeof S.pass.xp !== "number") S.pass.xp = 0;
+  if(typeof S.pass.royal !== "boolean") S.pass.royal = !!S.pass.royal;
+  if(!S.pass.claimedFree) S.pass.claimedFree = {};
+  if(!S.pass.claimedRoyal) S.pass.claimedRoyal = {};
+  if(!S.inv) S.inv = d.inv;
+  if(typeof S.inv.tickets !== "number") S.inv.tickets = 0;
+  if(typeof S.inv.boost1h !== "number") S.inv.boost1h = 0;
+  if(typeof S.inv.boost24h !== "number") S.inv.boost24h = 0;
+  if(typeof S.boosterUntil !== "number") S.boosterUntil = 0;
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(raw){
+      var parsed = JSON.parse(raw);
+      if(!parsed || parsed.v !== 2 || typeof parsed.balance !== "number") return false;
+      S = parsed;
+      normalize();
+      return true;
+    }
+    /* Migrate a v1 save — balance, heroes and progress carry over untouched. */
+    var raw1 = localStorage.getItem(SAVE_KEY_V1);
+    if(raw1){
+      var p1 = JSON.parse(raw1);
+      if(p1 && p1.v === 1 && typeof p1.balance === "number"){
+        var d = defaultState();
+        d.balance = p1.balance;
+        d.heroes = p1.heroes || d.heroes;
+        d.pity = p1.pity || 0;
+        d.totalSummons = p1.totalSummons || 0;
+        d.totalTaps = p1.totalTaps || 0;
+        d.lastSeen = p1.lastSeen || Date.now();
+        d.day = p1.day || d.day;
+        d.dailyClaimed = p1.dailyClaimed || "";
+        d.dq = p1.dq || d.dq;
+        d.questDone = p1.questDone || {};
+        S = d;
+        try { localStorage.removeItem(SAVE_KEY_V1); } catch(e){}
+        save();
+        return true;
+      }
+    }
+    return false;
+  } catch(e){ return false; }
+}
+function rollDay(){
+  var t = todayStr();
+  if(S.day !== t){
+    S.day = t;
+    S.dq = { taps:0, summons:0, levelups:0 };
+    S.questDone = {};
+  }
+}
+
+/* ============================== MATH ============================== */
+function heroIncome(h, lvl){ return h.base * (1 + 0.15 * (lvl - 1)); }
+function levelCost(h, lvl){ return Math.ceil(h.costBase * Math.pow(1.5, lvl - 1)); }
+function boostMult(){ return (S.boosterUntil && Date.now() < S.boosterUntil) ? 2 : 1; }
+function boostLeftMs(){ return Math.max(0, (S.boosterUntil || 0) - Date.now()); }
+function fmtDur(ms){
+  var s = Math.ceil(ms / 1000);
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  if(h > 0) return h + "h " + (m < 10 ? "0" : "") + m + "m";
+  return (m < 10 ? "0" : "") + m + ":" + (ss < 10 ? "0" : "") + ss;
+}
+function totalPerSec(){
+  var sum = 0;
+  for(var id in S.heroes){
+    var h = HERO_BY_ID[id];
+    if(h) sum += heroIncome(h, S.heroes[id].lvl);
+  }
+  return sum * boostMult();
+}
+function tapValue(){ return 1 + Math.floor(totalPerSec() * 0.25); }
+function fmt(n){
+  n = Math.floor(n);
+  if(n < 1000) return String(n);
+  var units = ["K","M","B","T","Qa","Qi"];
+  var i = -1;
+  while(n >= 1000 && i < units.length - 1){ n /= 1000; i++; }
+  return (n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)) + units[i];
+}
+function fmtRate(n){
+  if(n < 10) return (Math.round(n * 100) / 100).toString();
+  return fmt(n);
+}
+function starsStr(star){ var s = ""; for(var i=0;i<star;i++) s += "★"; return s; }
+
+/* ============================== TELEGRAM ============================== */
+var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+var playerName = "Traveler";
+if(tg){
+  try {
+    tg.ready();
+    tg.expand();
+    if(tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name){
+      playerName = tg.initDataUnsafe.user.first_name;
+    }
+    if(tg.themeParams && tg.themeParams.bg_color){ document.body.style.backgroundColor = tg.themeParams.bg_color; }
+  } catch(e){ /* standalone browser mode */ }
+}
+function haptic(kind){
+  if(tg && tg.HapticFeedback){
+    try {
+      if(kind === "success") tg.HapticFeedback.notificationOccurred("success");
+      else tg.HapticFeedback.impactOccurred("light");
+    } catch(e){}
+  }
+}
+
+/* ============================== UI ============================== */
+function el(id){ return document.getElementById(id); }
+var toastTimer = null;
+function toast(msg){
+  var t = el("toast");
+  t.textContent = msg;
+  t.className = "show";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = ""; }, 2600);
+}
+
+function render(){
+  rollDay();
+  el("balVal").textContent = fmt(S.balance);
+  el("rateVal").textContent = fmtRate(totalPerSec());
+  el("tapVal").textContent = fmt(tapValue());
+  el("partyVal").textContent = Object.keys(S.heroes).length;
+  el("greeting").textContent = "⚔️ Welcome, " + playerName;
+
+  var dailyBtn = el("dailyBtn");
+  if(S.dailyClaimed === todayStr()){
+    dailyBtn.disabled = true;
+    dailyBtn.textContent = "✅ Daily bonus claimed — come back tomorrow";
+  } else {
+    dailyBtn.disabled = false;
+    dailyBtn.textContent = "🎁 Claim daily bonus · +" + fmt(DAILY_BONUS) + " $MYTH";
+  }
+
+  /* Quests */
+  var qhtml = "";
+  QUESTS.forEach(function(q){
+    var prog = Math.min(S.dq[q.id] || 0, q.target);
+    var done = !!S.questDone[q.id];
+    var pct = Math.round(prog / q.target * 100);
+    qhtml += '<div class="quest"><div class="qicon">' + q.icon + '</div><div class="qbody">' +
+      '<div class="qname">' + q.name + '</div>' +
+      '<div class="qprog">' + prog + ' / ' + q.target + ' · reward +' + fmt(q.reward) + ' $MYTH</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div></div>' +
+      (done ? '<button class="btn small" disabled>Done ✓</button>'
+            : prog >= q.target ? '<button class="btn small gold" data-quest="' + q.id + '">Claim</button>'
+            : '<button class="btn small" disabled>' + pct + '%</button>') +
+      '</div>';
+  });
+  el("questList").innerHTML = qhtml;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-quest]"), function(b){
+    b.addEventListener("click", function(){ claimQuest(b.getAttribute("data-quest")); });
+  });
+
+  /* Summon buttons */
+  el("summon1").disabled = S.balance < SUMMON_COST;
+  el("summon10").disabled = S.balance < SUMMON10_COST;
+  el("ticketCount").textContent = S.inv.tickets;
+  el("ticketSummon1").disabled = S.inv.tickets < 1;
+  el("ticketSummon10").disabled = S.inv.tickets < 10;
+
+  /* Pass & shop */
+  renderPass();
+  renderShop();
+  updateBoostInfo();
+
+  /* Roster */
+  var rhtml = "";
+  HEROES.forEach(function(h){
+    var owned = S.heroes[h.id];
+    if(owned){
+      var inc = heroIncome(h, owned.lvl);
+      var maxed = owned.lvl >= MAX_LEVEL;
+      var cost = maxed ? 0 : levelCost(h, owned.lvl);
+      rhtml += '<div class="card b' + h.star + '"><div class="icon">' + h.icon + '</div>' +
+        '<div class="name">' + h.name + '</div>' +
+        '<div class="epithet">' + h.epithet + '</div>' +
+        '<div class="stars st' + h.star + '">' + starsStr(h.star) + '</div>' +
+        '<div class="meta">' + h.cls + ' · Lv <b>' + owned.lvl + '</b><br>' +
+        '<span class="inc">+' + fmtRate(inc) + ' $MYTH/s</span><br>' +
+        'Echo shards: <b>' + owned.shards + ' / 2</b></div>' +
+        (maxed ? '<button class="btn" disabled>MAX LEVEL</button>'
+               : '<button class="btn" data-levelup="' + h.id + '"' + (S.balance < cost ? ' disabled' : '') + '>⬆️ Level up · ' + fmt(cost) + '</button>') +
+        '</div>';
+    } else {
+      rhtml += '<div class="card locked b' + h.star + '"><div class="icon">🔒</div>' +
+        '<div class="name">' + h.name + '</div>' +
+        '<div class="epithet">' + h.epithet + '</div>' +
+        '<div class="stars st' + h.star + '">' + starsStr(h.star) + '</div>' +
+        '<div class="meta">' + h.cls + ' · base ' + fmtRate(h.base) + ' $MYTH/s<br>Not summoned yet</div>' +
+        '<button class="btn" disabled>Locked</button></div>';
+    }
+  });
+  el("roster").innerHTML = rhtml;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-levelup]"), function(b){
+    b.addEventListener("click", function(){ levelUp(b.getAttribute("data-levelup")); });
+  });
+}
+
+function updateBoostInfo(){
+  var bi = el("boostInfo");
+  if(boostMult() > 1){
+    bi.style.display = "block";
+    bi.textContent = "⚡ ×2 income active · " + fmtDur(boostLeftMs()) + " left";
+  } else {
+    bi.style.display = "none";
+  }
+  var bl = el("boostLeft");
+  if(bl) bl.textContent = fmtDur(boostLeftMs());
+}
+function passCell(r, track, tier, unlocked, claimed){
+  var btn;
+  if(claimed) btn = '<button class="btn small" disabled>✓</button>';
+  else if(track === "royal" && !S.pass.royal) btn = '<button class="btn small" disabled>👑</button>';
+  else if(!unlocked) btn = '<button class="btn small" disabled>🔒</button>';
+  else btn = '<button class="btn small gold" data-pass="' + tier + ':' + track + '">Claim</button>';
+  return '<div class="pcell ' + track + (claimed ? " done" : "") + '"><div class="ric">' + rwIcon(r) + '</div>' +
+    '<div class="rinf">' + rwLabel(r) + '</div>' + btn + '</div>';
+}
+function renderPass(){
+  var tier = passTier();
+  el("passTier").textContent = tier;
+  el("passXpTxt").textContent = fmt(S.pass.xp) + " XP";
+  if(tier >= PASS_MAX_TIER){
+    el("passNextTxt").textContent = "Pass complete — all 20 tiers unlocked! 👑";
+    el("passBar").style.width = "100%";
+  } else {
+    var into = S.pass.xp - tier * PASS_XP_PER_TIER;
+    el("passNextTxt").textContent = into + " / " + PASS_XP_PER_TIER + " XP to Tier " + (tier + 1) +
+      " · strike +" + XP_TAP + " · summon +" + XP_SUMMON + " · level-up +" + XP_LEVELUP + " · quest +" + XP_QUEST;
+    el("passBar").style.width = Math.round(into / PASS_XP_PER_TIER * 100) + "%";
+  }
+  el("passBuyRow").style.display = S.pass.royal ? "none" : "block";
+  var html = "";
+  for(var t = 1; t <= PASS_MAX_TIER; t++){
+    var def = PASS_TIERS[t - 1], unlocked = tier >= t;
+    html += '<div class="passrow"><div class="ptier">' + t + '</div>' +
+      passCell(def.free, "free", t, unlocked, !!S.pass.claimedFree[t]) +
+      passCell(def.royal, "royal", t, unlocked, !!S.pass.claimedRoyal[t]) +
+      '</div>';
+  }
+  el("passList").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pass]"), function(b){
+    b.addEventListener("click", function(){
+      var parts = b.getAttribute("data-pass").split(":");
+      claimPass(parseInt(parts[0], 10), parts[1]);
+    });
+  });
+}
+function renderShop(){
+  var inv = "";
+  inv += '<div class="invrow"><span>🎟️</span><div class="grow">Summon Tickets: <b>' + S.inv.tickets + '</b></div>' +
+    '<button class="btn small" id="invUseTicket"' + (S.inv.tickets < 1 ? " disabled" : "") + '>Use ×1</button></div>';
+  inv += '<div class="invrow"><span>⚡</span><div class="grow">Income Booster · 1h: <b>' + S.inv.boost1h + '</b></div>' +
+    '<button class="btn small" id="invBoost1"' + (S.inv.boost1h < 1 ? " disabled" : "") + '>Activate</button></div>';
+  inv += '<div class="invrow"><span>⚡</span><div class="grow">Income Booster · 24h: <b>' + S.inv.boost24h + '</b></div>' +
+    '<button class="btn small" id="invBoost24"' + (S.inv.boost24h < 1 ? " disabled" : "") + '>Activate</button></div>';
+  if(boostMult() > 1){
+    inv += '<div class="invrow" style="color:var(--s5); font-weight:700;"><span>🔥</span><div class="grow">Booster ACTIVE — income ×2 · <span id="boostLeft">' + fmtDur(boostLeftMs()) + '</span> left</div></div>';
+  }
+  el("invBox").innerHTML = inv;
+  var ut = el("invUseTicket"); if(ut) ut.addEventListener("click", function(){ useTicket(1); });
+  var b1 = el("invBoost1"); if(b1) b1.addEventListener("click", function(){ activateBooster(1); });
+  var b24 = el("invBoost24"); if(b24) b24.addEventListener("click", function(){ activateBooster(24); });
+
+  var html = "";
+  SHOP_ITEMS.forEach(function(it){
+    html += '<div class="card"><div class="icon">' + it.icon + '</div>' +
+      '<div class="name">' + it.name + '</div>' +
+      '<div class="epithet" style="min-height:26px;">' + it.desc + '</div>' +
+      '<div class="pricebtns">' +
+      '<button class="btn" data-buy="' + it.id + ':stars">⭐ ' + it.stars + '</button>' +
+      '<button class="btn" data-buy="' + it.id + ':ton">💎 ' + it.ton + '</button>' +
+      '</div></div>';
+  });
+  el("shopGrid").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-buy]"), function(b){
+    b.addEventListener("click", function(){
+      var parts = b.getAttribute("data-buy").split(":");
+      openCheckout(parts[0], parts[1]);
+    });
+  });
+}
+
+/* ============================== ACTIONS ============================== */
+function doTap(ev){
+  var v = tapValue();
+  S.balance += v;
+  S.totalTaps += 1;
+  S.dq.taps += 1;
+  addXP(XP_TAP);
+  haptic("tap");
+  if(ev && ev.clientX !== undefined){
+    var wrap = el("tapWrap");
+    var rect = wrap.getBoundingClientRect();
+    var f = document.createElement("div");
+    f.className = "floaty";
+    f.textContent = "+" + fmt(v);
+    f.style.left = (ev.clientX - rect.left - 14) + "px";
+    f.style.top = (ev.clientY - rect.top - 10) + "px";
+    wrap.appendChild(f);
+    setTimeout(function(){ f.remove(); }, 950);
+  }
+  render();
+}
+
+function levelUp(id){
+  var h = HERO_BY_ID[id], o = S.heroes[id];
+  if(!h || !o || o.lvl >= MAX_LEVEL) return;
+  var cost = levelCost(h, o.lvl);
+  if(S.balance < cost){ toast("Not enough $MYTH"); return; }
+  S.balance -= cost;
+  o.lvl += 1;
+  S.dq.levelups += 1;
+  addXP(XP_LEVELUP);
+  haptic("success");
+  toast(h.name + " reached Lv " + o.lvl + "!");
+  save();
+  render();
+}
+
+function rollStar(){
+  var total = 0, i;
+  for(i = 0; i < ODDS.length; i++) total += ODDS[i][1];
+  var r = Math.random() * total;
+  for(i = 0; i < ODDS.length; i++){ r -= ODDS[i][1]; if(r <= 0) return ODDS[i][0]; }
+  return 1;
+}
+function rollStar3Plus(){
+  var pool = [[3,17],[4,6.5],[5,2.5]], total = 26, r = Math.random() * total;
+  for(var i = 0; i < pool.length; i++){ r -= pool[i][1]; if(r <= 0) return pool[i][0]; }
+  return 3;
+}
+function pickHeroOfStar(star){
+  var pool = HEROES.filter(function(h){ return h.star === star; });
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function addShards(id, n){
+  var o = S.heroes[id];
+  if(!o) return 0;
+  o.shards += n;
+  var gained = 0;
+  while(o.shards >= 2 && o.lvl < MAX_LEVEL){ o.shards -= 2; o.lvl += 1; gained += 1; }
+  return gained;
+}
+function grantShardsRandom(n){
+  var ids = Object.keys(S.heroes);
+  if(!ids.length) return;
+  for(var i = 0; i < n; i++){
+    addShards(ids[Math.floor(Math.random() * ids.length)], 1);
+  }
+}
+function grantHero(h){
+  var res = { hero: h, isNew: false, leveled: 0 };
+  if(!S.heroes[h.id]){
+    S.heroes[h.id] = { lvl: 1, shards: 0 };
+    res.isNew = true;
+  } else {
+    res.leveled = addShards(h.id, 1);
+  }
+  if(h.star === 5) S.pity = 0; else S.pity += 1;
+  return res;
+}
+function doSummon(count, useTickets){
+  if(useTickets){
+    if(S.inv.tickets < count){ toast("Not enough summon tickets"); return; }
+    S.inv.tickets -= count;
+  } else {
+    var cost = count === 10 ? SUMMON10_COST : SUMMON_COST;
+    if(S.balance < cost){ toast("Not enough $MYTH to summon"); return; }
+    S.balance -= cost;
+  }
+  var results = [], any3 = false, i, star, h;
+  for(i = 0; i < count; i++){
+    if(S.pity >= 49){ star = 5; }           /* pity guarantee */
+    else { star = rollStar(); }
+    if(star >= 3) any3 = true;
+    h = pickHeroOfStar(star);
+    results.push(grantHero(h));
+    S.totalSummons += 1;
+    S.dq.summons += 1;
+  }
+  addXP(XP_SUMMON * count);
+  if(count === 10 && !any3){               /* ×10 guarantee: upgrade last result */
+    var last = results[results.length - 1];
+    if(last.hero.star < 3){
+      var up = pickHeroOfStar(rollStar3Plus());
+      results[results.length - 1] = grantHero(up);
+    }
+  }
+  haptic("success");
+  var grid = el("resGrid"), html = "";
+  results.forEach(function(r){
+    html += '<div class="rescard" style="border-top:3px solid var(--s' + r.hero.star + ')">' +
+      '<div class="ricon">' + r.hero.icon + '</div>' +
+      '<div class="rname">' + r.hero.name + '</div>' +
+      '<div class="stars st' + r.hero.star + '">' + starsStr(r.hero.star) + '</div>' +
+      '<div class="rtag">' + (r.isNew ? "✨ NEW HERO" : r.leveled > 0 ? "🔁 Duplicate → +1 Lv!" : "🔁 Duplicate → shard") + '</div></div>';
+  });
+  grid.innerHTML = html;
+  el("summonResults").style.display = "block";
+  var best = results.reduce(function(a, r){ return r.hero.star > a ? r.hero.star : a; }, 0);
+  toast(best >= 4 ? "🌟 A " + best + "★ hero answers your call!" : "The circle fades… heroes gathered.");
+  save();
+  render();
+}
+
+function claimDaily(){
+  if(S.dailyClaimed === todayStr()) return;
+  S.dailyClaimed = todayStr();
+  S.balance += DAILY_BONUS;
+  addXP(XP_DAILY);
+  haptic("success");
+  toast("Daily bonus claimed: +" + fmt(DAILY_BONUS) + " $MYTH");
+  save();
+  render();
+}
+function claimQuest(id){
+  var q = null;
+  QUESTS.forEach(function(x){ if(x.id === id) q = x; });
+  if(!q || S.questDone[id]) return;
+  if((S.dq[id] || 0) < q.target) return;
+  S.questDone[id] = true;
+  S.balance += q.reward;
+  addXP(XP_QUEST);
+  haptic("success");
+  toast("Quest complete: +" + fmt(q.reward) + " $MYTH");
+  save();
+  render();
+}
+
+/* ============================== PASS / SHOP ACTIONS ============================== */
+function passTier(){ return Math.min(PASS_MAX_TIER, Math.floor(S.pass.xp / PASS_XP_PER_TIER)); }
+function addXP(n){
+  var before = passTier();
+  S.pass.xp += n;
+  if(passTier() > before) toast("👑 Royal Pass — Tier " + passTier() + " reached!");
+}
+function grantReward(r){
+  if(r.kind === "myth") S.balance += r.amt;
+  else if(r.kind === "ticket") S.inv.tickets += r.amt;
+  else if(r.kind === "booster"){ if(r.hours >= 24) S.inv.boost24h += 1; else S.inv.boost1h += 1; }
+  else if(r.kind === "shards") grantShardsRandom(r.amt);
+}
+function claimPass(tier, track){
+  var def = PASS_TIERS[tier - 1];
+  if(!def || passTier() < tier) return;
+  if(track === "royal"){
+    if(!S.pass.royal || S.pass.claimedRoyal[tier]) return;
+    S.pass.claimedRoyal[tier] = true;
+    grantReward(def.royal);
+    toast("👑 Royal reward claimed: " + rwLabel(def.royal));
+  } else {
+    if(S.pass.claimedFree[tier]) return;
+    S.pass.claimedFree[tier] = true;
+    grantReward(def.free);
+    toast("Pass reward claimed: " + rwLabel(def.free));
+  }
+  haptic("success");
+  save();
+  render();
+}
+function activateBooster(hours){
+  var key = hours >= 24 ? "boost24h" : "boost1h";
+  if(S.inv[key] < 1){ toast("No booster in your inventory"); return; }
+  S.inv[key] -= 1;
+  S.boosterUntil = Math.max(Date.now(), S.boosterUntil || 0) + hours * 3600 * 1000;
+  haptic("success");
+  toast("⚡ Income ×2 active for " + hours + "h!");
+  save();
+  render();
+}
+function useTicket(count){
+  if(S.inv.tickets < count){ toast("Not enough summon tickets"); return; }
+  doSummon(count, true);
+  el("summonResults").scrollIntoView({ behavior:"smooth", block:"center" });
+}
+
+/* ============================== CHECKOUT (DEMO) ============================== */
+/* Payment gateway — PROTOTYPE. Real go-live replaces ONLY processPayment():
+   - Telegram Stars: the bot backend creates an invoice link via the Bot API
+     (createInvoiceLink, currency "XTR"), the client opens it with
+     Telegram.WebApp.openInvoice(url, cb), and the backend grants the item
+     only after it receives & verifies the successful_payment update.
+   - TON: TON Connect UI sends the TON amount to the project wallet and the
+     backend verifies the transfer on-chain before granting.
+   Until the bot is connected, confirming here simply grants the item. */
+var coProduct = null, coMethod = "stars";
+function productById(id){
+  if(id === PASS_PRODUCT.id) return PASS_PRODUCT;
+  return SHOP_BY_ID[id] || null;
+}
+function openCheckout(id, method){
+  var p = productById(id);
+  if(!p) return;
+  if(id === PASS_PRODUCT.id && S.pass.royal){ toast("Royal Pass is already active 👑"); return; }
+  coProduct = p;
+  coMethod = method || "stars";
+  el("coName").textContent = p.name;
+  updateCheckout();
+  el("checkoutModal").className = "modal";
+}
+function updateCheckout(){
+  if(!coProduct) return;
+  el("coMethodStars").className = "btn" + (coMethod === "stars" ? " sel" : "");
+  el("coMethodTon").className = "btn" + (coMethod === "ton" ? " sel" : "");
+  el("coPrice").textContent = coMethod === "stars" ? coProduct.stars + " ⭐" : coProduct.ton + " TON 💎";
+}
+function closeCheckout(){
+  el("checkoutModal").className = "modal hidden";
+  coProduct = null;
+}
+function processPayment(product, method, done){ done(true); }  /* demo — see note above */
+function confirmCheckout(){
+  if(!coProduct) return;
+  var p = coProduct;
+  processPayment(p, coMethod, function(ok){
+    if(!ok){ toast("Payment failed — nothing charged"); return; }
+    applyPurchase(p.id);
+    closeCheckout();
+    haptic("success");
+    toast("✅ Purchase complete (demo): " + p.name);
+    save();
+    render();
+  });
+}
+function applyPurchase(id){
+  if(id === PASS_PRODUCT.id){ S.pass.royal = true; return; }
+  var it = SHOP_BY_ID[id];
+  if(!it) return;
+  if(it.kind === "ticket") S.inv.tickets += it.amt;
+  else if(it.kind === "booster"){ if(it.hours >= 24) S.inv.boost24h += 1; else S.inv.boost1h += 1; }
+  else if(it.kind === "myth") S.balance += it.amt;
+  else if(it.kind === "shards") grantShardsRandom(it.amt);
+}
+
+/* ============================== OFFLINE ============================== */
+var pendingOffline = 0;
+function checkOffline(){
+  var elapsed = Math.floor((Date.now() - (S.lastSeen || Date.now())) / 1000);
+  if(elapsed < 120) return;
+  var capped = Math.min(elapsed, OFFLINE_CAP_SEC);
+  var gain = Math.floor(totalPerSec() * capped);
+  if(gain < 1) return;
+  pendingOffline = gain;
+  el("offlineAmt").textContent = fmt(gain);
+  var hrs = Math.floor(capped / 3600), mins = Math.floor((capped % 3600) / 60);
+  el("offlineTime").textContent = "Away for " + (hrs > 0 ? hrs + "h " : "") + mins + "m" + (elapsed > OFFLINE_CAP_SEC ? " (earnings capped at 8h)" : "");
+  el("offlineModal").className = "modal";
+}
+
+/* ============================== BOOT & LOOP ============================== */
+var hadSave = load();
+rollDay();
+if(hadSave) checkOffline();
+
+el("greeting").textContent = "⚔️ Welcome, " + playerName;
+el("tapBtn").addEventListener("click", doTap);
+el("dailyBtn").addEventListener("click", claimDaily);
+el("summon1").addEventListener("click", function(){ doSummon(1); });
+el("summon10").addEventListener("click", function(){ doSummon(10); });
+el("ticketSummon1").addEventListener("click", function(){ useTicket(1); });
+el("ticketSummon10").addEventListener("click", function(){ useTicket(10); });
+el("buyPassBtn").addEventListener("click", function(){ openCheckout(PASS_PRODUCT.id, "stars"); });
+el("coMethodStars").addEventListener("click", function(){ coMethod = "stars"; updateCheckout(); });
+el("coMethodTon").addEventListener("click", function(){ coMethod = "ton"; updateCheckout(); });
+el("coCancel").addEventListener("click", closeCheckout);
+el("coConfirm").addEventListener("click", confirmCheckout);
+el("offlineCollect").addEventListener("click", function(){
+  if(pendingOffline > 0){ S.balance += pendingOffline; pendingOffline = 0; }
+  el("offlineModal").className = "modal hidden";
+  haptic("success");
+  save();
+  render();
+});
+el("resetBtn").addEventListener("click", function(){
+  if(window.confirm("Reset your MYTHERA save and start over?")){
+    resetting = true;
+    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V1); } catch(e){}
+    location.reload();
+  }
+});
+
+render();
+save();
+
+var lastTick = Date.now();
+var lastMult = boostMult();
+setInterval(function(){
+  var now = Date.now();
+  var dt = (now - lastTick) / 1000;
+  lastTick = now;
+  var rate = totalPerSec();
+  if(rate > 0){ S.balance += rate * dt; }
+  el("balVal").textContent = fmt(S.balance);
+  el("rateVal").textContent = fmtRate(rate);
+  var m = boostMult();
+  if(m !== lastMult){ lastMult = m; render(); }   /* booster started/expired — refresh shop & rates */
+  else if(m > 1){ updateBoostInfo(); }            /* keep the countdown ticking */
+}, 250);
+setInterval(save, 5000);
+document.addEventListener("visibilitychange", function(){ if(document.hidden) save(); });
+window.addEventListener("beforeunload", save);
+</script>
+</body>
+</html>
