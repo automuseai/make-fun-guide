@@ -150,6 +150,77 @@
   .btn.sel{border-color:var(--gold); background:linear-gradient(180deg,#5a4310,#3a2c08); color:#fff;}
   .demonote{font-size:12px; color:var(--s5); border:1px dashed #6b5518; border-radius:8px; padding:8px; margin:12px 0;}
   .modal .prodname{font-size:16px; font-weight:700; color:#fff; margin-bottom:12px;}
+  /* WORLD (v3) */
+  .viewnav{display:flex; gap:8px; margin:12px 12px 0;}
+  .viewnav .btn{flex:1;}
+  #scene{position:relative; height:300px; border-radius:12px; overflow:hidden; border:1px solid var(--line);
+    background:linear-gradient(180deg, var(--sky1,#79c7e3) 0%, var(--sky2,#fdeec9) 72%, var(--sky2,#fdeec9) 100%);}
+  #farLayer{position:absolute; left:0; right:0; bottom:54px; height:112px; background-repeat:repeat-x; background-size:230px 112px; opacity:.8;
+    background-image:radial-gradient(circle at 34px 112px, var(--far,#7fae6d) 66px, rgba(0,0,0,0) 68px), radial-gradient(circle at 158px 112px, var(--far,#7fae6d) 92px, rgba(0,0,0,0) 94px);}
+  #groundLayer{position:absolute; left:0; right:0; bottom:0; height:64px; background-color:var(--ground,#59803f);
+    background-image:repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 26px, rgba(0,0,0,0) 26px 52px);}
+  #pathLayer{position:absolute; left:0; right:0; bottom:15px; height:23px; background-color:var(--path,#c9ae7c);
+    background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.20) 0 18px, rgba(0,0,0,0) 18px 38px);
+    box-shadow:0 -2px 0 rgba(0,0,0,.12), 0 2px 0 rgba(0,0,0,.16);}
+  .scenelayer{position:absolute; inset:0; pointer-events:none;}
+  .scitem{position:absolute; pointer-events:none;}
+  .char,.npc,.echar{position:absolute; bottom:23px; width:44px; margin-left:-22px; text-align:center; transition:opacity .45s ease;}
+  .echar{pointer-events:auto; cursor:pointer;}
+  .echar.boss{width:76px; margin-left:-38px;}
+  .npcmon{cursor:default;}
+  .ctag,.etag{position:absolute; left:50%; transform:translateX(-50%); top:-25px; font-size:9px; line-height:1.5; background:rgba(5,3,10,.62); color:#fff; padding:1px 6px; border-radius:8px; white-space:nowrap; z-index:6;}
+  .etag{color:#ffd9d0;}
+  .npc-tag{color:#cfd6ff;}
+  .chp,.ehp{width:38px; height:5px; background:rgba(0,0,0,.55); border-radius:3px; margin:0 auto; overflow:hidden;}
+  .chp i,.ehp i{display:block; height:100%;}
+  .chp i{background:#57c46a;}
+  .ehp i{background:#e05d5d;}
+  .echar.boss .ehp{width:64px; height:7px;}
+  .spr{position:relative; width:30px; height:48px; margin:3px auto 0; transition:transform .13s ease;}
+  .spr-head{width:15px; height:15px; border-radius:50%; margin:0 auto; border:2px solid rgba(0,0,0,.25);}
+  .spr-body{width:20px; height:19px; border-radius:7px 7px 5px 5px; margin:1px auto 0; border:2px solid rgba(0,0,0,.22);}
+  .spr-leg{position:absolute; bottom:0; width:6px; height:11px; border-radius:3px; background:#38304a; transform-origin:50% 0;}
+  .spr-leg.l1{left:8px;} .spr-leg.l2{right:8px;}
+  .spr-wep{position:absolute; right:-7px; top:15px; width:4px; height:16px; border-radius:2px; background:#cfd6e4; transform:rotate(24deg);}
+  #scene.walking .spr{animation:bob .34s ease-in-out infinite alternate;}
+  #scene.walking .spr-leg.l1{animation:swing .34s ease-in-out infinite alternate;}
+  #scene.walking .spr-leg.l2{animation:swing .34s ease-in-out infinite alternate-reverse;}
+  @keyframes bob{from{transform:translateY(0);} to{transform:translateY(-3px);}}
+  @keyframes swing{from{transform:rotate(16deg);} to{transform:rotate(-16deg);}}
+  .spr.lunge{transform:translateX(15px) scale(1.07);}
+  .spr.hit{filter:brightness(2.4) saturate(.3);}
+  .char.down{opacity:.45; filter:grayscale(1);}
+  .char.down .spr{transform:rotate(90deg);}
+  .mon{position:relative; margin:3px auto 0; transition:transform .13s ease;}
+  .mon.lunge{transform:translateX(-14px);}
+  .mon-body{position:relative; border:2px solid rgba(0,0,0,.25); animation:squash 1.6s ease-in-out infinite alternate; transform-origin:50% 100%;}
+  @keyframes squash{from{transform:scaleY(1);} to{transform:scaleY(.92);}}
+  .mon.hit{filter:brightness(2.4) saturate(.3);}
+  .mon-eye{position:absolute; top:36%; width:6px; height:7px; border-radius:50%; background:#fff;}
+  .mon-pupil{width:3px; height:3px; border-radius:50%; background:#14101f; margin:2px auto 0;}
+  .mon-wing{position:absolute; top:3px; width:15px; height:11px; border-radius:50%; opacity:.85; animation:flap .3s ease-in-out infinite alternate;}
+  @keyframes flap{from{transform:rotate(16deg);} to{transform:rotate(-18deg);}}
+  .echar.dying,.npcmon.dying{opacity:0;}
+  .dmgf{position:absolute; font-weight:800; font-size:15px; color:#fff; text-shadow:0 2px 5px rgba(0,0,0,.85); animation:dmgup .95s ease-out forwards; pointer-events:none; z-index:30; transform:translateX(-50%); white-space:nowrap;}
+  .dmgf.crit{color:#ffd34d; font-size:19px;}
+  .dmgf.hurt{color:#ff8a7a;}
+  .dmgf.loot{color:var(--gold2); font-size:13px;}
+  .dmgf.heal{color:#7de08a;}
+  @keyframes dmgup{from{opacity:1; margin-top:0;} to{opacity:0; margin-top:-52px;}}
+  #enrageWrap{position:absolute; top:8px; left:50%; transform:translateX(-50%); width:72%; display:none; text-align:center; z-index:25;}
+  #enrageTxt{font-size:12px; font-weight:800; color:#ffb0a0; text-shadow:0 1px 4px #000; margin-bottom:3px;}
+  #enrageWrap .bar{background:rgba(0,0,0,.5); margin-top:0;}
+  #enrageWrap .bar i{background:linear-gradient(90deg,#e05d5d,#ff9a3d);}
+  .charpanel{display:flex; gap:10px; align-items:center; background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:9px 11px; margin-top:10px;}
+  .cp-ava{font-size:30px;}
+  .cp-main{flex:1; font-size:12px; color:var(--muted); line-height:1.5;}
+  .cp-main b{color:#fff;}
+  .cp-stats{color:var(--gold2); font-weight:700;}
+  .worldbtns{display:flex; gap:8px; margin-top:10px;}
+  .worldbtns .btn{flex:1;}
+  #worldStatus{margin-top:9px; font-size:13px; color:var(--gold2); text-align:center; min-height:18px;}
+  .partyrow{display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid rgba(53,42,82,.6); font-size:13px;}
+  .partyrow:first-of-type{border-top:none;}
   footer{margin:18px 12px 0; text-align:center; color:var(--muted); font-size:12px; line-height:1.6;}
   footer .btn{margin-bottom:10px;}
 </style>
@@ -175,6 +246,49 @@
 </div>
 
 <div class="season">🌙 Season I — Reign of the Hollow Sky · Heroes earn $MYTH every second, even while you rest</div>
+
+<div class="viewnav">
+  <button class="btn sel" id="navWorld">🌍 World</button>
+  <button class="btn" id="navTown">🏘️ Town</button>
+</div>
+
+<section id="worldView">
+  <div style="display:flex; justify-content:space-between; align-items:baseline;">
+    <b id="zoneName" style="color:var(--gold2);">Zone 1 — Sunmeadow Verge</b>
+    <span id="zoneDist" style="font-size:12px; color:var(--muted);">0m / 120m</span>
+  </div>
+  <div class="bar" style="margin:6px 0 10px;"><i id="zoneBar" style="width:0%"></i></div>
+  <div id="scene">
+    <div id="farLayer"></div>
+    <div id="groundLayer"></div>
+    <div id="pathLayer"></div>
+    <div class="scenelayer" id="midLayer"></div>
+    <div class="scenelayer" id="groundFxLayer"></div>
+    <div class="scenelayer" id="npcLayer"></div>
+    <div class="scenelayer" id="charLayer"></div>
+    <div class="scenelayer" id="enemyLayer" style="pointer-events:none;"></div>
+    <div id="enrageWrap"><div id="enrageTxt">👹 ENRAGE 60s</div><div class="bar"><i id="enrageBar" style="width:100%"></i></div></div>
+    <div class="scenelayer" id="fxLayer"></div>
+  </div>
+  <div id="worldStatus">🚶 Walking…</div>
+  <div class="charpanel">
+    <div class="cp-ava" id="cpAva">🛡️</div>
+    <div class="cp-main">
+      <div><b id="cpName">—</b> · <span id="cpClass">—</span> · <span id="cpStars"></span></div>
+      <div>Character Lv <b id="cpLvl">1</b> · Party power <b id="cpPower">0</b></div>
+      <div class="bar"><i id="cpXpBar" style="width:0%"></i></div>
+      <div class="cp-stats" id="cpStats">⚔ ATK 0 · ❤ HP 0 · 💥 Crit 0%</div>
+    </div>
+  </div>
+  <div class="worldbtns">
+    <button class="btn" id="partyBtn">👥 Party</button>
+    <button class="btn" id="pauseBtn">⏸ Pause</button>
+    <button class="btn gold" id="townBtn">🏘️ Town</button>
+  </div>
+  <div style="font-size:12px; color:var(--muted); margin-top:8px; text-align:center;">Your party walks the road on its own — tap a monster mid-fight to help. Town panels rest the walk.</div>
+</section>
+
+<div id="townView" style="display:none;">
 
 <section>
   <div class="tapwrap" id="tapWrap">
@@ -242,17 +356,18 @@
   <h2>🛡️ Hero Roster</h2>
   <div class="grid" id="roster"></div>
 </section>
+</div><!-- /townView -->
 
 <footer>
   <button class="btn small" id="resetBtn">⚙️ Reset save</button>
-  <div>MYTHERA — Idle Heroes · Prototype v2</div>
+  <div>MYTHERA — Idle Heroes · Prototype v3</div>
   <div>Prototype — $MYTH here is an in-game balance only.</div>
 </footer>
 
 <div class="modal hidden" id="offlineModal">
   <div class="box">
     <h2>🌙 While You Were Away</h2>
-    <p>Your heroes kept watch over Mythera and gathered:</p>
+    <p>Your party kept adventuring while you were away and gathered:</p>
     <div class="amount">+<span id="offlineAmt">0</span> $MYTH</div>
     <p id="offlineTime"></p>
     <button class="btn gold" id="offlineCollect" style="width:100%;">Collect</button>
@@ -273,6 +388,37 @@
       <button class="btn" id="coCancel">Cancel</button>
       <button class="btn gold" id="coConfirm">✅ Confirm (Demo)</button>
     </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="partyModal">
+  <div class="box" style="text-align:left;">
+    <h2 style="text-align:center;">👥 Battle Party</h2>
+    <p style="text-align:center;">Choose up to 4 heroes to walk the road. The first hero leads.</p>
+    <div id="partyList"></div>
+    <button class="btn gold" id="partyClose" style="width:100%; margin-top:10px;">Done</button>
+  </div>
+</div>
+
+<div class="modal hidden" id="defeatModal">
+  <div class="box">
+    <h2>💀 Party Fallen</h2>
+    <p id="defeatTxt">Your party was overwhelmed.</p>
+    <p>Power up — level up your heroes or summon stronger ones — then march again. The walk restarts at the zone entrance.</p>
+    <div class="row">
+      <button class="btn" id="defeatTown">🏘️ Wake in Town</button>
+      <button class="btn gold" id="defeatRetry">↩️ Retry Zone</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal hidden" id="zoneModal">
+  <div class="box">
+    <h2>🏆 Zone Cleared!</h2>
+    <p id="zoneClearTxt"></p>
+    <div class="amount" id="zoneClearAmt">+0 $MYTH</div>
+    <p id="zoneNextTxt"></p>
+    <button class="btn gold" id="zoneContinue" style="width:100%;">March On ➜</button>
   </div>
 </div>
 
@@ -371,8 +517,57 @@ var SHOP_ITEMS = [
 var SHOP_BY_ID = {};
 SHOP_ITEMS.forEach(function(it){ SHOP_BY_ID[it.id] = it; });
 
+/* ============================== WORLD DATA ============================== */
+/* Zones of the Hollow Sky road. After Sky Ruins the road loops at Zone Lv +1
+   (stronger monsters, richer loot). Monster variants: blob / spike / bat / golem. */
+var ZONES = [
+  { name:"Sunmeadow Verge",
+    pal:{ sky1:"#79c7e3", sky2:"#fdeec9", far:"#7fae6d", ground:"#59803f", path:"#c9ae7c", leaf:"#4e7d3a", rock:"#8a8f7a", cry:"#bfe8ff" },
+    sceneryMid:["tree","bush","tree","rock"], sceneryGround:["tuft","flower","pebble","tuft"],
+    monsters:[
+      {name:"Mossnibbler", variant:"blob",  color:"#6aa84f", hpMul:1.0,  atkMul:1.0,  spd:0.7},
+      {name:"Petal Imp",   variant:"spike", color:"#d979a8", hpMul:0.8,  atkMul:1.1,  spd:0.85},
+      {name:"Gloomole",    variant:"blob",  color:"#5d5346", hpMul:1.25, atkMul:0.9,  spd:0.6}
+    ],
+    boss:{name:"Thornmother, the Verdant Maw", variant:"blob", color:"#4e7d3a", hpMul:1.0, atkMul:1.0, spd:0.55}
+  },
+  { name:"Crystal Caves",
+    pal:{ sky1:"#131a36", sky2:"#2c3a5e", far:"#232f52", ground:"#232c47", path:"#3a4a75", leaf:"#3f6d8e", rock:"#5a6c94", cry:"#7de8ff" },
+    sceneryMid:["crystal","rock","crystal","rock"], sceneryGround:["shard","pebble","shard"],
+    monsters:[
+      {name:"Shardback",  variant:"spike", color:"#57c6d9", hpMul:1.1,  atkMul:1.0,  spd:0.75},
+      {name:"Lumen Bat",  variant:"bat",   color:"#7d8fe0", hpMul:0.75, atkMul:1.2,  spd:0.9},
+      {name:"Prism Golem",variant:"golem", color:"#9fb6d9", hpMul:1.5,  atkMul:0.85, spd:0.55}
+    ],
+    boss:{name:"Vesskar, Heart of the Deep Crystal", variant:"golem", color:"#7de8ff", hpMul:1.15, atkMul:1.05, spd:0.5}
+  },
+  { name:"Ember Wastes",
+    pal:{ sky1:"#f7b267", sky2:"#8a3b2e", far:"#7a3524", ground:"#6e3b2a", path:"#a9714b", leaf:"#8a5a3a", rock:"#7d4b36", cry:"#ffb37d" },
+    sceneryMid:["deadtree","rock","deadtree","rock"], sceneryGround:["ember","pebble","ember"],
+    monsters:[
+      {name:"Cinder Hound", variant:"spike", color:"#e07b39", hpMul:1.0,  atkMul:1.15, spd:0.9},
+      {name:"Ash Wraith",   variant:"bat",   color:"#b8b0a8", hpMul:0.85, atkMul:1.25, spd:0.8},
+      {name:"Basaltback",   variant:"golem", color:"#8a5a44", hpMul:1.6,  atkMul:0.85, spd:0.5}
+    ],
+    boss:{name:"Ignivar, the Ember Tyrant", variant:"spike", color:"#ff7a3d", hpMul:1.1, atkMul:1.1, spd:0.6}
+  },
+  { name:"Sky Ruins",
+    pal:{ sky1:"#5a4a8a", sky2:"#cdb4f0", far:"#8a76b8", ground:"#6f5fa3", path:"#b8a6dd", leaf:"#7a68b0", rock:"#a493cc", cry:"#efe9ff" },
+    sceneryMid:["column","floatstone","column","rock"], sceneryGround:["runestone","pebble","shard"],
+    monsters:[
+      {name:"Rune Sentinel", variant:"golem", color:"#b7a6e8", hpMul:1.3,  atkMul:1.0,  spd:0.6},
+      {name:"Pale Wyvern",   variant:"bat",   color:"#d9d3f0", hpMul:1.0,  atkMul:1.3,  spd:0.85},
+      {name:"Hollow Seraph", variant:"spike", color:"#efe9ff", hpMul:1.1,  atkMul:1.2,  spd:0.75}
+    ],
+    boss:{name:"Aurelion the Fallen", variant:"spike", color:"#ffe9a8", hpMul:1.2, atkMul:1.15, spd:0.6}
+  }
+];
+var NPC_NAMES = ["Bram the Bold","Sella Swiftfoot","Old Petyr","Lio the Lost","Marga Two-Swords","Fenwick the Mapmaker"];
+var NPC_CLASSES = ["Knight","Ranger","Mage","Rogue","Cleric"];
+
 /* ============================== STATE ============================== */
-var SAVE_KEY = "mythera_save_v2";
+var SAVE_KEY = "mythera_save_v3";
+var SAVE_KEY_V2 = "mythera_save_v2";
 var SAVE_KEY_V1 = "mythera_save_v1";
 
 function todayStr(){
@@ -381,7 +576,7 @@ function todayStr(){
 }
 function defaultState(){
   return {
-    v: 2,
+    v: 3,
     balance: START_BALANCE,
     heroes: { tovin: {lvl:1, shards:0} },   /* free starter hero */
     pity: 0,
@@ -394,7 +589,10 @@ function defaultState(){
     questDone: {},
     pass: { xp:0, royal:false, claimedFree:{}, claimedRoyal:{} },
     inv: { tickets:0, boost1h:0, boost24h:0 },
-    boosterUntil: 0
+    boosterUntil: 0,
+    adv: { zone:0, loop:0, dist:0, charXp:0, charLvl:1, kills:0, clears:0, firstClear:{} },
+    party: [],
+    partyAuto: true
   };
 }
 var S = defaultState();
@@ -419,16 +617,56 @@ function normalize(){
   if(typeof S.inv.boost1h !== "number") S.inv.boost1h = 0;
   if(typeof S.inv.boost24h !== "number") S.inv.boost24h = 0;
   if(typeof S.boosterUntil !== "number") S.boosterUntil = 0;
+  if(!S.adv) S.adv = d.adv;
+  if(typeof S.adv.zone !== "number") S.adv.zone = 0;
+  if(typeof S.adv.loop !== "number") S.adv.loop = 0;
+  if(typeof S.adv.dist !== "number") S.adv.dist = 0;
+  if(typeof S.adv.charXp !== "number") S.adv.charXp = 0;
+  if(typeof S.adv.charLvl !== "number" || S.adv.charLvl < 1) S.adv.charLvl = 1;
+  if(typeof S.adv.kills !== "number") S.adv.kills = 0;
+  if(typeof S.adv.clears !== "number") S.adv.clears = 0;
+  if(!S.adv.firstClear) S.adv.firstClear = {};
+  if(!Array.isArray(S.party)) S.party = [];
+  S.party = S.party.filter(function(id){ return !!S.heroes[id]; });
+  if(typeof S.partyAuto !== "boolean") S.partyAuto = S.party.length === 0;
 }
 function load(){
   try {
     var raw = localStorage.getItem(SAVE_KEY);
     if(raw){
       var parsed = JSON.parse(raw);
-      if(!parsed || parsed.v !== 2 || typeof parsed.balance !== "number") return false;
-      S = parsed;
-      normalize();
-      return true;
+      if(parsed && parsed.v === 3 && typeof parsed.balance === "number"){
+        S = parsed;
+        normalize();
+        return true;
+      }
+    }
+    /* Migrate a v2 save — balance, heroes, pass and inventory carry over;
+       the adventure (zone, character level, party) starts fresh. */
+    var raw2 = localStorage.getItem(SAVE_KEY_V2);
+    if(raw2){
+      var p2 = JSON.parse(raw2);
+      if(p2 && p2.v === 2 && typeof p2.balance === "number"){
+        var d2 = defaultState();
+        d2.balance = p2.balance;
+        d2.heroes = p2.heroes || d2.heroes;
+        d2.pity = p2.pity || 0;
+        d2.totalSummons = p2.totalSummons || 0;
+        d2.totalTaps = p2.totalTaps || 0;
+        d2.lastSeen = p2.lastSeen || Date.now();
+        d2.day = p2.day || d2.day;
+        d2.dailyClaimed = p2.dailyClaimed || "";
+        d2.dq = p2.dq || d2.dq;
+        d2.questDone = p2.questDone || {};
+        d2.pass = p2.pass || d2.pass;
+        d2.inv = p2.inv || d2.inv;
+        d2.boosterUntil = p2.boosterUntil || 0;
+        S = d2;
+        normalize();
+        try { localStorage.removeItem(SAVE_KEY_V2); } catch(e){}
+        save();
+        return true;
+      }
     }
     /* Migrate a v1 save — balance, heroes and progress carry over untouched. */
     var raw1 = localStorage.getItem(SAVE_KEY_V1);
@@ -447,6 +685,7 @@ function load(){
         d.dq = p1.dq || d.dq;
         d.questDone = p1.questDone || {};
         S = d;
+        normalize();
         try { localStorage.removeItem(SAVE_KEY_V1); } catch(e){}
         save();
         return true;
@@ -611,6 +850,7 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-levelup]"), function(b){
     b.addEventListener("click", function(){ levelUp(b.getAttribute("data-levelup")); });
   });
+  syncParty();
 }
 
 function updateBoostInfo(){
@@ -950,6 +1190,724 @@ function applyPurchase(id){
   else if(it.kind === "shards") grantShardsRandom(it.amt);
 }
 
+/* ============================== WORLD / ADVENTURE ============================== */
+/* The living world: the party walks the Hollow Sky road on the main screen,
+   meets monsters, auto-battles in place, loots, and marches on. Combat is
+   session-based; zone / distance / party / character level persist in S. */
+var PXU = 9, ZONE_LEN = 120, WALK_SPEED = 9;
+var CLASS_BASE = {
+  Knight:{atk:11, hp:150, spd:0.85}, Ranger:{atk:14, hp:95,  spd:1.15},
+  Mage:{atk:16,  hp:80,  spd:0.75},  Rogue:{atk:15,  hp:100, spd:1.35},
+  Cleric:{atk:9, hp:110, spd:0.65}
+};
+var STAR_MULT = [1, 1.35, 1.9, 2.8, 4.2];
+var CLASS_COLOR = { Knight:"#8fa3bf", Ranger:"#69b45e", Mage:"#9a6fe0", Rogue:"#565664", Cleric:"#e3c169" };
+
+function heroStats(h, lvl){
+  var cb = CLASS_BASE[h.cls] || CLASS_BASE.Knight;
+  var sm = STAR_MULT[h.star - 1] || 1;
+  var ls = 1 + 0.12 * (lvl - 1);
+  var cs = 1 + 0.03 * (S.adv.charLvl - 1);
+  return {
+    atk: Math.round((cb.atk + h.base * 1.5) * sm * ls * cs),
+    hp: Math.round((cb.hp + h.base * 6) * sm * ls * cs),
+    spd: cb.spd,
+    crit: 10 + 2 * (h.star - 1)
+  };
+}
+function heroPower(h, lvl){ var s = heroStats(h, lvl); return Math.round(s.atk * s.spd * 10 + s.hp * 0.35); }
+function strongestParty(){
+  return Object.keys(S.heroes).sort(function(a, b){
+    return heroPower(HERO_BY_ID[b], S.heroes[b].lvl) - heroPower(HERO_BY_ID[a], S.heroes[a].lvl);
+  });
+}
+function partyIds(){
+  if(S.partyAuto) return strongestParty().slice(0, 4);
+  var ids = (S.party || []).filter(function(id){ return !!S.heroes[id]; });
+  if(!ids.length) return strongestParty().slice(0, 4);
+  return ids.slice(0, 4);
+}
+function syncParty(){
+  var ids = partyIds();
+  var changed = JSON.stringify(ids) !== JSON.stringify(S.party || []);
+  if(changed){ S.party = ids.slice(); save(); }
+  if(changed && typeof W !== "undefined" && W && W.started) buildPartySprites();
+}
+function effZone(){ return S.adv.loop * ZONES.length + S.adv.zone; }
+function zoneDef(){ return ZONES[S.adv.zone % ZONES.length]; }
+function charXpNeed(){ return 40 * S.adv.charLvl; }
+function gainCharXp(n){
+  S.adv.charXp += n;
+  var need = charXpNeed();
+  while(S.adv.charXp >= need){
+    S.adv.charXp -= need;
+    S.adv.charLvl += 1;
+    need = charXpNeed();
+    toast("⭐ Character Level " + S.adv.charLvl + "! The whole party grows stronger.");
+    haptic("success");
+  }
+}
+
+var W = {
+  started:false, view:"world", paused:false, mode:"walk",
+  heroes:[], enemies:[], npcs:[],
+  nextEnc:14, bossT:0, sceneW:360, lastHud:0, lastStatus:"", statusUntil:0
+};
+window.__MYTHERA = { S:function(){ return S; }, W:function(){ return W; } };
+
+function setStatus(txt, holdMs){
+  if(txt === W.lastStatus && !holdMs) return;
+  W.lastStatus = txt;
+  W.statusUntil = performance.now() + (holdMs || 0);
+  el("worldStatus").textContent = txt;
+}
+
+/* ---------- sprites ---------- */
+function spriteHTML(h){
+  var c = CLASS_COLOR[h.cls] || "#8fa3bf";
+  return '<div class="spr">' +
+    '<div class="spr-head" style="background:#f2c79b"></div>' +
+    '<div class="spr-body" style="background:' + c + '"></div>' +
+    '<div class="spr-leg l1"></div><div class="spr-leg l2"></div>' +
+    '<div class="spr-wep"></div></div>';
+}
+function buildPartySprites(){
+  var layer = el("charLayer");
+  if(!layer) return;
+  layer.innerHTML = "";
+  var prev = {};
+  W.heroes.forEach(function(hh){ prev[hh.id] = hh.hp; });
+  var ids = partyIds();
+  W.heroes = ids.map(function(id, idx){
+    var h = HERO_BY_ID[id];
+    var st = heroStats(h, S.heroes[id].lvl);
+    var d = document.createElement("div");
+    d.className = "char";
+    d.innerHTML = '<div class="ctag">' + (idx === 0 ? "⭐ " : "") + h.name.split(" ")[0].replace(",", "") + '</div>' +
+      '<div class="chp"><i style="width:100%"></i></div>' + spriteHTML(h);
+    layer.appendChild(d);
+    var hp = (prev[id] !== undefined) ? Math.min(prev[id], st.hp) : st.hp;
+    return { id:id, hp:hp, maxHp:st.hp, atkT:0.3 + idx * 0.15, el:d,
+             inner:d.querySelector(".spr"), hpFill:d.querySelector(".chp i"), sx:108 - idx * 46 };
+  });
+  renderWorldHud();
+}
+function monsterHTML(def, boss){
+  var s = boss ? 1.75 : 1;
+  var w, hgt, radius;
+  if(def.variant === "golem"){ w = 38 * s; hgt = 36 * s; radius = "9px"; }
+  else if(def.variant === "bat"){ w = 32 * s; hgt = 26 * s; radius = "50%"; }
+  else { w = 36 * s; hgt = 32 * s; radius = "50% 50% 46% 46%"; }
+  var extra = "", i;
+  if(def.variant === "spike"){
+    for(i = 0; i < 3; i++){
+      extra += '<div style="position:absolute; top:-8px; left:' + (16 + i * 24) + '%; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:11px solid ' + def.color + ';"></div>';
+    }
+  } else if(def.variant === "bat"){
+    extra += '<div class="mon-wing" style="left:-13px; background:' + def.color + ';"></div>' +
+             '<div class="mon-wing" style="right:-13px; background:' + def.color + '; animation-delay:.15s;"></div>';
+  } else if(def.variant === "golem"){
+    extra += '<div style="position:absolute; top:-5px; left:6px; right:6px; height:8px; border-radius:4px; background:' + def.color + '; filter:brightness(1.25);"></div>';
+  }
+  return '<div class="mon" style="width:' + w + 'px; height:' + hgt + 'px;">' +
+    '<div class="mon-body" style="width:' + w + 'px; height:' + hgt + 'px; border-radius:' + radius + '; background:' + def.color + ';">' + extra +
+    '<div class="mon-eye" style="left:26%;"><div class="mon-pupil"></div></div>' +
+    '<div class="mon-eye" style="right:26%;"><div class="mon-pupil"></div></div>' +
+    '</div></div>';
+}
+
+/* ---------- encounters & combat ---------- */
+function spawnEnemy(def, isBoss, idx){
+  var ez = effZone();
+  var hpMul = (1 + 0.5 * ez) * def.hpMul * (isBoss ? 9 : 1);
+  var atkMul = (1 + 0.32 * ez) * def.atkMul * (isBoss ? 1.7 : 1);
+  var distMul = 1 + 0.004 * S.adv.dist;
+  var hp = Math.max(10, Math.round(42 * hpMul * distMul));
+  var atk = Math.round(6 * atkMul * 10) / 10;
+  var d = document.createElement("div");
+  d.className = "echar" + (isBoss ? " boss" : "");
+  d.innerHTML = '<div class="etag">' + def.name + '</div>' +
+    '<div class="ehp"><i style="width:100%"></i></div>' + monsterHTML(def, isBoss);
+  el("enemyLayer").appendChild(d);
+  var e = { def:def, name:def.name, hp:hp, maxHp:hp, atk:atk, spd:def.spd || 0.7,
+    atkT:0.8 + Math.random() * 0.7, x:S.adv.dist + 15 + idx * 5.5, boss:!!isBoss,
+    dead:false, el:d, inner:d.querySelector(".mon"), hpFill:d.querySelector(".ehp i"), sx:300 };
+  d.addEventListener("click", function(){ assistTap(e); });
+  return e;
+}
+function spawnEncounter(isBoss){
+  clearEnemies();
+  var zd = zoneDef();
+  if(isBoss){
+    W.enemies.push(spawnEnemy(zd.boss, true, 0));
+    W.bossT = 60;
+    W.mode = "bossApproach";
+    setStatus("👹 A boss blocks the road — " + zd.boss.name + "!", 2000);
+  } else {
+    var n = S.adv.dist < 40 ? 1 : 1 + Math.floor(Math.random() * 3);
+    for(var i = 0; i < n; i++){
+      W.enemies.push(spawnEnemy(zd.monsters[Math.floor(Math.random() * zd.monsters.length)], false, i));
+    }
+    W.mode = "approach";
+    setStatus("⚔️ Monsters on the road!", 1200);
+  }
+}
+function clearEnemies(){
+  W.enemies.forEach(function(e){ if(e.el) e.el.remove(); });
+  W.enemies = [];
+}
+function firstAliveEnemy(){
+  for(var i = 0; i < W.enemies.length; i++){ if(!W.enemies[i].dead && W.enemies[i].hp > 0) return W.enemies[i]; }
+  return null;
+}
+function aliveHeroes(){ return W.heroes.filter(function(h){ return h.hp > 0; }); }
+function firstAliveHero(){ var a = aliveHeroes(); return a.length ? a[0] : null; }
+function randomAliveHero(){ var a = aliveHeroes(); return a.length ? a[Math.floor(Math.random() * a.length)] : null; }
+function lowestAlly(){
+  var a = aliveHeroes();
+  if(!a.length) return null;
+  return a.reduce(function(m, h){ return (h.hp / h.maxHp) < (m.hp / m.maxHp) ? h : m; }, a[0]);
+}
+function lungeFx(inner){ if(!inner) return; inner.classList.add("lunge"); setTimeout(function(){ inner.classList.remove("lunge"); }, 170); }
+function hitFx(inner){ if(!inner) return; inner.classList.add("hit"); setTimeout(function(){ inner.classList.remove("hit"); }, 140); }
+function floater(x, y, txt, cls){
+  var f = document.createElement("div");
+  f.className = "dmgf " + (cls || "");
+  f.textContent = txt;
+  f.style.left = x + "px";
+  f.style.top = y + "px";
+  el("fxLayer").appendChild(f);
+  setTimeout(function(){ f.remove(); }, 980);
+}
+function dmgNum(base, crit){
+  var v = base * (0.9 + Math.random() * 0.2);
+  if(crit) v *= 1.8;
+  return Math.max(1, Math.round(v));
+}
+function heroAttack(hh){
+  var h = HERO_BY_ID[hh.id];
+  var st = heroStats(h, S.heroes[hh.id].lvl);
+  if(h.cls === "Cleric"){
+    var low = lowestAlly();
+    if(low && low.hp < low.maxHp * 0.85){
+      var heal = Math.round(st.atk * 1.2 * (0.9 + Math.random() * 0.2));
+      low.hp = Math.min(low.maxHp, low.hp + heal);
+      low.hpFill.style.width = Math.round(low.hp / low.maxHp * 100) + "%";
+      lungeFx(hh.inner);
+      floater(low.sx, 175, "+" + heal + " ❤", "heal");
+      return;
+    }
+  }
+  var tgt = firstAliveEnemy();
+  if(!tgt) return;
+  var crit = Math.random() * 100 < st.crit;
+  lungeFx(hh.inner);
+  damageEnemy(tgt, dmgNum(st.atk, crit), crit);
+}
+function damageEnemy(e, dmg, crit){
+  if(e.dead) return;
+  e.hp -= dmg;
+  hitFx(e.inner);
+  floater(e.sx + (Math.random() * 16 - 8), 175, "-" + dmg, crit ? "crit" : "");
+  e.hpFill.style.width = Math.max(0, Math.round(e.hp / e.maxHp * 100)) + "%";
+  if(e.hp <= 0) killEnemy(e);
+}
+function killEnemy(e){
+  e.dead = true;
+  e.el.classList.add("dying");
+  setTimeout(function(){ if(e.el) e.el.remove(); }, 480);
+  var ez = effZone();
+  var reward = Math.round((8 + Math.random() * 5) * (1 + 0.6 * ez) * (e.boss ? 6 : 1));
+  S.balance += reward;
+  S.adv.kills += 1;
+  gainCharXp(e.boss ? 30 : 5);
+  addXP(2);
+  floater(e.sx, 200, "+" + fmt(reward) + " $MYTH", "loot");
+  if(Math.random() < 0.12){
+    var ids = Object.keys(S.heroes);
+    if(ids.length){
+      var sid = ids[Math.floor(Math.random() * ids.length)];
+      var lv = addShards(sid, 1);
+      floater(e.sx, 218, "🔷 +1 Echo Shard", "loot");
+      if(lv > 0) toast(HERO_BY_ID[sid].name + " leveled up from shards!");
+    }
+  }
+  haptic("tap");
+  if(!firstAliveEnemy()){
+    if(e.boss) zoneClear();
+    else victory();
+  }
+}
+function enemyAttack(e){
+  var tgt = Math.random() < 0.65 ? firstAliveHero() : randomAliveHero();
+  if(!tgt) return;
+  var dmg = dmgNum(e.atk, false);
+  tgt.hp -= dmg;
+  lungeFx(e.inner);
+  hitFx(tgt.inner);
+  floater(tgt.sx, 175, "-" + dmg, "hurt");
+  tgt.hpFill.style.width = Math.max(0, Math.round(tgt.hp / tgt.maxHp * 100)) + "%";
+  if(tgt.hp <= 0){
+    tgt.hp = 0;
+    tgt.el.classList.add("down");
+    floater(tgt.sx, 200, "💀 " + HERO_BY_ID[tgt.id].name.split(" ")[0].replace(",", "") + " is down!", "hurt");
+  }
+  if(!aliveHeroes().length) defeat("Your party was overwhelmed in " + zoneDef().name + ".");
+}
+function victory(){
+  W.mode = "walk";
+  W.nextEnc = S.adv.dist + 14 + Math.random() * 10;
+  healParty(0.3);
+  setStatus("✅ Road cleared — the march continues.", 2200);
+  save();
+}
+function healParty(frac){
+  W.heroes.forEach(function(hh){
+    hh.hp = Math.min(hh.maxHp, Math.max(0, hh.hp) + hh.maxHp * frac);
+    if(hh.hp > 0) hh.el.classList.remove("down");
+    hh.hpFill.style.width = Math.round(hh.hp / hh.maxHp * 100) + "%";
+  });
+}
+function zoneClear(){
+  W.mode = "clear";
+  var zd = zoneDef();
+  var ez = effZone();
+  var bonus = 60 * (ez + 1);
+  var first = !S.adv.firstClear[S.adv.zone];
+  var firstBonus = first ? 150 * (S.adv.zone + 1) : 0;
+  if(first) S.adv.firstClear[S.adv.zone] = true;
+  var total = bonus + firstBonus;
+  S.balance += total;
+  S.adv.clears += 1;
+  gainCharXp(30);
+  addXP(25);
+  healParty(0.5);
+  el("zoneClearTxt").textContent = zd.name + " is safe once more. Boss loot and clear bounty" +
+    (first ? " (includes a first-clear bonus of " + fmt(firstBonus) + " $MYTH!)" : "") + ":";
+  el("zoneClearAmt").textContent = "+" + fmt(total) + " $MYTH";
+  var nz = (S.adv.zone + 1) % ZONES.length;
+  var nloop = S.adv.loop + (S.adv.zone + 1 >= ZONES.length ? 1 : 0);
+  el("zoneNextTxt").textContent = "Next: Zone " + (nloop * ZONES.length + nz + 1) + " — " + ZONES[nz].name +
+    (nloop > S.adv.loop ? " · Zone Lv +" + nloop + " (stronger monsters, richer loot!)" : "");
+  el("zoneModal").className = "modal";
+  haptic("success");
+  save();
+}
+function continueFromZoneClear(){
+  el("zoneModal").className = "modal hidden";
+  S.adv.zone += 1;
+  if(S.adv.zone >= ZONES.length){ S.adv.zone = 0; S.adv.loop += 1; }
+  S.adv.dist = 0;
+  W.nextEnc = 14;
+  W.heroes.forEach(function(hh){
+    hh.maxHp = heroStats(HERO_BY_ID[hh.id], S.heroes[hh.id].lvl).hp;
+    hh.hp = hh.maxHp;
+    hh.el.classList.remove("down");
+    hh.hpFill.style.width = "100%";
+  });
+  applyZoneTheme();
+  resetScenery();
+  W.mode = "walk";
+  setStatus("🚶 Entering " + zoneDef().name + "…", 1500);
+  renderWorldHud();
+  save();
+}
+function defeat(reason){
+  if(W.mode === "defeat") return;
+  W.mode = "defeat";
+  clearEnemies();
+  el("defeatTxt").textContent = reason || "Your party has fallen.";
+  el("defeatModal").className = "modal";
+  save();
+}
+function recoverFromDefeat(toTown){
+  el("defeatModal").className = "modal hidden";
+  S.adv.dist = 0;
+  W.nextEnc = 14;
+  W.heroes.forEach(function(hh){
+    hh.maxHp = heroStats(HERO_BY_ID[hh.id], S.heroes[hh.id].lvl).hp;
+    hh.hp = hh.maxHp;
+    hh.el.classList.remove("down");
+    hh.hpFill.style.width = "100%";
+  });
+  W.mode = "walk";
+  setStatus("🌅 Your party wakes, patched up and ready to march again.", 2200);
+  if(toTown) setView("town");
+  renderWorldHud();
+  save();
+}
+function assistTap(e){
+  if(W.paused || W.view !== "world") return;
+  if(W.mode !== "fight" && W.mode !== "boss") return;
+  if(e.dead || e.hp <= 0) return;
+  S.totalTaps += 1;
+  S.dq.taps += 1;
+  addXP(XP_TAP);
+  haptic("tap");
+  damageEnemy(e, tapValue(), false);
+}
+
+/* ---------- ticks ---------- */
+function combatTick(dt){
+  if(W.mode === "boss"){
+    W.bossT -= dt;
+    if(W.bossT <= 0){ defeat("The boss ENRAGED and scattered your party!"); return; }
+    el("enrageTxt").textContent = "👹 ENRAGE " + Math.ceil(W.bossT) + "s";
+    el("enrageBar").style.width = Math.max(0, W.bossT / 60 * 100) + "%";
+  }
+  var i, hh, e, st;
+  for(i = 0; i < W.heroes.length; i++){
+    hh = W.heroes[i];
+    if(hh.hp <= 0) continue;
+    hh.atkT -= dt;
+    if(hh.atkT <= 0){
+      st = heroStats(HERO_BY_ID[hh.id], S.heroes[hh.id].lvl);
+      hh.atkT += 1 / st.spd;
+      heroAttack(hh);
+      if(W.mode !== "fight" && W.mode !== "boss") return;
+    }
+  }
+  for(i = 0; i < W.enemies.length; i++){
+    e = W.enemies[i];
+    if(e.dead || e.hp <= 0) continue;
+    e.atkT -= dt;
+    if(e.atkT <= 0){
+      e.atkT += 1 / e.spd;
+      enemyAttack(e);
+      if(W.mode === "defeat") return;
+    }
+  }
+}
+function approachTick(dt){
+  S.adv.dist += WALK_SPEED * dt;
+  var lead = W.enemies[0];
+  if(lead && (lead.x - S.adv.dist) <= 5.2){
+    W.mode = (W.mode === "bossApproach") ? "boss" : "fight";
+    W.heroes.forEach(function(hh){
+      hh.maxHp = heroStats(HERO_BY_ID[hh.id], S.heroes[hh.id].lvl).hp;
+      if(hh.hp > hh.maxHp) hh.hp = hh.maxHp;
+      hh.hpFill.style.width = Math.round(hh.hp / hh.maxHp * 100) + "%";
+    });
+    setStatus(W.mode === "boss" ? "👹 Boss battle — don't let it enrage!" : "⚔️ Battle!", 1000);
+  }
+}
+function walkTick(dt){
+  S.adv.dist += WALK_SPEED * dt;
+  W.heroes.forEach(function(hh){
+    if(hh.hp > 0 && hh.hp < hh.maxHp){
+      hh.hp = Math.min(hh.maxHp, hh.hp + hh.maxHp * 0.015 * dt);
+      hh.hpFill.style.width = Math.round(hh.hp / hh.maxHp * 100) + "%";
+    }
+  });
+  if(S.adv.dist >= ZONE_LEN) spawnEncounter(true);
+  else if(S.adv.dist >= W.nextEnc) spawnEncounter(false);
+}
+
+/* ---------- NPC adventurers (simulated) ---------- */
+function spawnNPCs(){
+  var layer = el("npcLayer");
+  layer.innerHTML = "";
+  W.npcs = [];
+  var speeds = [5.5, 11, -5];
+  for(var i = 0; i < 3; i++){
+    var cls = NPC_CLASSES[Math.floor(Math.random() * NPC_CLASSES.length)];
+    var d = document.createElement("div");
+    d.className = "npc";
+    d.innerHTML = '<div class="ctag npc-tag">' + NPC_NAMES[i % NPC_NAMES.length] + ' · NPC</div>' + spriteHTML({ cls: cls });
+    layer.appendChild(d);
+    W.npcs.push({ name:NPC_NAMES[i % NPC_NAMES.length], x:S.adv.dist + 18 + i * 26 + Math.random() * 8,
+      speed:speeds[i % 3], state:"walk", fightT:0, lungeT:0, monEl:null, monInner:null, monX:0,
+      el:d, inner:d.querySelector(".spr"), sx:0 });
+  }
+}
+function npcTick(dt){
+  W.npcs.forEach(function(n){
+    if(n.state === "fight"){
+      n.fightT -= dt;
+      n.lungeT -= dt;
+      if(n.lungeT <= 0){ n.lungeT = 0.55; lungeFx(n.inner); if(n.monInner) hitFx(n.monInner); }
+      if(n.fightT <= 0){
+        if(n.monEl){
+          n.monEl.classList.add("dying");
+          var me = n.monEl;
+          setTimeout(function(){ me.remove(); }, 450);
+          n.monEl = null; n.monInner = null;
+        }
+        n.state = "walk";
+      }
+      return;
+    }
+    n.x += n.speed * dt;
+    if(n.x < S.adv.dist - 55 || n.x > S.adv.dist + 120){
+      n.x = S.adv.dist + 55 + Math.random() * 45;
+      n.speed = [5.5, 7, 11, -5][Math.floor(Math.random() * 4)];
+    }
+    var onScreen = n.sx > -60 && n.sx < W.sceneW + 60;
+    if(onScreen && Math.random() < dt * 0.05){
+      var zd = zoneDef();
+      var md = zd.monsters[Math.floor(Math.random() * zd.monsters.length)];
+      var d = document.createElement("div");
+      d.className = "echar npcmon";
+      d.innerHTML = '<div class="ehp"><i style="width:100%"></i></div>' + monsterHTML(md, false);
+      el("npcLayer").appendChild(d);
+      n.monEl = d;
+      n.monInner = d.querySelector(".mon");
+      n.monX = n.x + 5.5;
+      n.state = "fight";
+      n.fightT = 2.4 + Math.random() * 1.8;
+      n.lungeT = 0;
+    }
+  });
+}
+
+/* ---------- scenery ---------- */
+var SCENE_LAYERS = [
+  { factor:0.55, elId:"midLayer",      bottom:58, gapMin:80, gapVar:130, list:[], nextX:0, types:"sceneryMid",    el:null },
+  { factor:1.0,  elId:"groundFxLayer", bottom:4,  gapMin:50, gapVar:100, list:[], nextX:0, types:"sceneryGround", el:null }
+];
+function sceneryHTML(type, pal){
+  if(type === "tree"){
+    return '<div style="position:relative; width:46px; height:60px;">' +
+      '<div style="position:absolute; bottom:0; left:20px; width:6px; height:20px; background:#6b4a2f; border-radius:3px;"></div>' +
+      '<div style="position:absolute; bottom:14px; left:2px; width:34px; height:34px; border-radius:50%; background:' + pal.leaf + ';"></div>' +
+      '<div style="position:absolute; bottom:26px; left:16px; width:28px; height:28px; border-radius:50%; background:' + pal.leaf + '; filter:brightness(1.15);"></div></div>';
+  }
+  if(type === "bush"){
+    return '<div style="position:relative; width:36px; height:20px;"><div style="position:absolute; bottom:0; left:0; width:36px; height:18px; border-radius:50%; background:' + pal.leaf + '; filter:brightness(.8);"></div></div>';
+  }
+  if(type === "rock"){
+    return '<div style="position:relative; width:32px; height:22px;"><div style="position:absolute; bottom:0; left:0; width:32px; height:20px; border-radius:46% 54% 40% 40%; background:' + pal.rock + ';"></div></div>';
+  }
+  if(type === "crystal"){
+    return '<div style="position:relative; width:30px; height:48px;">' +
+      '<div style="position:absolute; bottom:2px; left:4px; width:16px; height:38px; background:linear-gradient(180deg,' + pal.cry + ',rgba(255,255,255,.05)); transform:rotate(45deg); border-radius:3px; opacity:.9;"></div>' +
+      '<div style="position:absolute; bottom:2px; left:17px; width:10px; height:24px; background:linear-gradient(180deg,' + pal.cry + ',rgba(255,255,255,.05)); transform:rotate(45deg); border-radius:3px; opacity:.7;"></div></div>';
+  }
+  if(type === "deadtree"){
+    return '<div style="position:relative; width:38px; height:56px;">' +
+      '<div style="position:absolute; bottom:0; left:16px; width:6px; height:38px; background:#4a382c; border-radius:3px;"></div>' +
+      '<div style="position:absolute; bottom:30px; left:4px; width:20px; height:4px; background:#4a382c; transform:rotate(32deg); border-radius:2px;"></div>' +
+      '<div style="position:absolute; bottom:36px; left:18px; width:18px; height:4px; background:#4a382c; transform:rotate(-28deg); border-radius:2px;"></div></div>';
+  }
+  if(type === "column"){
+    return '<div style="position:relative; width:22px; height:58px;">' +
+      '<div style="position:absolute; bottom:0; left:4px; width:14px; height:48px; background:' + pal.rock + '; border-radius:3px;"></div>' +
+      '<div style="position:absolute; top:0; left:0; width:22px; height:8px; background:' + pal.rock + '; filter:brightness(1.2); border-radius:3px;"></div>' +
+      '<div style="position:absolute; bottom:0; left:0; width:22px; height:7px; background:' + pal.rock + '; filter:brightness(1.2); border-radius:3px;"></div></div>';
+  }
+  if(type === "floatstone"){
+    return '<div style="position:relative; width:24px; height:18px;"><div style="position:absolute; top:0; left:2px; width:18px; height:14px; background:' + pal.rock + '; transform:rotate(45deg); border-radius:4px; opacity:.9;"></div></div>';
+  }
+  if(type === "tuft"){
+    return '<div style="position:relative; width:24px; height:14px;">' +
+      '<div style="position:absolute; bottom:0; left:3px; width:4px; height:13px; background:' + pal.leaf + '; transform:rotate(-14deg); border-radius:2px;"></div>' +
+      '<div style="position:absolute; bottom:0; left:10px; width:4px; height:14px; background:' + pal.leaf + '; border-radius:2px;"></div>' +
+      '<div style="position:absolute; bottom:0; left:17px; width:4px; height:12px; background:' + pal.leaf + '; transform:rotate(14deg); border-radius:2px;"></div></div>';
+  }
+  if(type === "flower"){
+    return '<div style="position:relative; width:16px; height:18px;"><div style="position:absolute; bottom:0; left:7px; width:3px; height:11px; background:' + pal.leaf + ';"></div><div style="position:absolute; top:0; left:3px; width:10px; height:10px; border-radius:50%; background:#e88bb0;"></div></div>';
+  }
+  if(type === "ember"){
+    return '<div style="position:relative; width:14px; height:14px;"><div style="position:absolute; bottom:2px; left:3px; width:8px; height:8px; border-radius:50%; background:#ff9a3d; box-shadow:0 0 9px 3px rgba(255,140,40,.75);"></div></div>';
+  }
+  if(type === "shard"){
+    return '<div style="position:relative; width:16px; height:24px;"><div style="position:absolute; bottom:0; left:3px; width:9px; height:20px; background:linear-gradient(180deg,' + pal.cry + ',rgba(255,255,255,.05)); transform:rotate(45deg); border-radius:2px; opacity:.85;"></div></div>';
+  }
+  if(type === "runestone"){
+    return '<div style="position:relative; width:18px; height:24px;"><div style="position:absolute; bottom:0; left:1px; width:16px; height:22px; background:' + pal.rock + '; border-radius:5px 5px 2px 2px;"></div><div style="position:absolute; top:6px; left:6px; width:6px; height:6px; border-radius:50%; background:#e8b34b;"></div></div>';
+  }
+  return '<div style="position:relative; width:16px; height:9px;"><div style="position:absolute; bottom:0; left:0; width:16px; height:8px; border-radius:50%; background:' + pal.rock + '; filter:brightness(.85);"></div></div>';
+}
+function sceneryTick(){
+  var zd = zoneDef();
+  var camBase = S.adv.dist * PXU;
+  SCENE_LAYERS.forEach(function(L){
+    if(!L.el) L.el = el(L.elId);
+    var cam = camBase * L.factor, i, it;
+    for(i = L.list.length - 1; i >= 0; i--){
+      it = L.list[i];
+      var sx = it.x - cam;
+      if(sx < -120){ it.el.remove(); L.list.splice(i, 1); }
+      else it.el.style.left = sx + "px";
+    }
+    while(L.nextX - cam < W.sceneW + 260){
+      var types = zd[L.types];
+      var t = types[Math.floor(Math.random() * types.length)];
+      var d = document.createElement("div");
+      d.className = "scitem";
+      d.style.bottom = (L.bottom + (t === "floatstone" ? 64 : 0)) + "px";
+      d.style.left = (L.nextX - cam) + "px";
+      d.innerHTML = sceneryHTML(t, zd.pal);
+      L.el.appendChild(d);
+      L.list.push({ x:L.nextX, el:d });
+      L.nextX += L.gapMin + Math.random() * L.gapVar;
+    }
+  });
+}
+function resetScenery(){
+  SCENE_LAYERS.forEach(function(L){
+    L.list.forEach(function(it){ it.el.remove(); });
+    L.list = [];
+    L.nextX = Math.floor(S.adv.dist * PXU * L.factor) - 60;
+  });
+}
+function applyZoneTheme(){
+  var zd = zoneDef();
+  var sc = el("scene");
+  sc.style.setProperty("--sky1", zd.pal.sky1);
+  sc.style.setProperty("--sky2", zd.pal.sky2);
+  sc.style.setProperty("--far", zd.pal.far);
+  sc.style.setProperty("--ground", zd.pal.ground);
+  sc.style.setProperty("--path", zd.pal.path);
+}
+
+/* ---------- HUD / frame / loop ---------- */
+function renderWorldHud(){
+  var zd = zoneDef();
+  var ez = effZone();
+  el("zoneName").textContent = "Zone " + (ez + 1) + " — " + zd.name + (S.adv.loop > 0 ? " · Lv +" + S.adv.loop : "");
+  var d = Math.min(S.adv.dist, ZONE_LEN);
+  el("zoneDist").textContent = Math.floor(d) + "m / " + ZONE_LEN + "m";
+  el("zoneBar").style.width = Math.round(d / ZONE_LEN * 100) + "%";
+  var ids = partyIds();
+  if(ids.length){
+    var lead = HERO_BY_ID[ids[0]];
+    var st = heroStats(lead, S.heroes[lead.id].lvl);
+    el("cpAva").textContent = lead.icon;
+    el("cpName").textContent = lead.name;
+    el("cpClass").textContent = lead.cls;
+    var cs = el("cpStars");
+    cs.textContent = starsStr(lead.star);
+    cs.className = "stars st" + lead.star;
+    el("cpLvl").textContent = S.adv.charLvl;
+    var power = 0;
+    ids.forEach(function(id){ power += heroPower(HERO_BY_ID[id], S.heroes[id].lvl); });
+    el("cpPower").textContent = fmt(power);
+    el("cpXpBar").style.width = Math.min(100, Math.round(S.adv.charXp / charXpNeed() * 100)) + "%";
+    el("cpStats").textContent = "⚔ ATK " + st.atk + " · ❤ HP " + st.hp + " · 💥 Crit " + st.crit + "% · ⚡ " + st.spd + "/s";
+  }
+}
+function renderWorldFrame(){
+  var sc = el("scene");
+  W.sceneW = sc.clientWidth || 360;
+  var camX = S.adv.dist * PXU;
+  el("farLayer").style.backgroundPositionX = Math.round(-camX * 0.3) + "px";
+  el("groundLayer").style.backgroundPositionX = Math.round(-camX) + "px";
+  el("pathLayer").style.backgroundPositionX = Math.round(-camX) + "px";
+  var walking = (W.mode === "walk" || W.mode === "approach" || W.mode === "bossApproach") && !W.paused && W.view === "world";
+  if(walking !== sc.classList.contains("walking")) sc.classList.toggle("walking", walking);
+  W.heroes.forEach(function(hh, idx){
+    hh.sx = 108 - idx * 46;
+    hh.el.style.left = hh.sx + "px";
+    hh.el.style.zIndex = 10 + idx;
+  });
+  W.enemies.forEach(function(e){
+    e.sx = 108 + (e.x - S.adv.dist) * PXU;
+    e.el.style.left = e.sx + "px";
+  });
+  W.npcs.forEach(function(n){
+    n.sx = 108 + (n.x - S.adv.dist) * PXU;
+    n.el.style.left = n.sx + "px";
+    n.el.style.display = (n.sx < -70 || n.sx > W.sceneW + 70) ? "none" : "";
+    if(n.monEl) n.monEl.style.left = (108 + (n.monX - S.adv.dist) * PXU) + "px";
+  });
+  el("enrageWrap").style.display = (W.mode === "boss") ? "block" : "none";
+}
+var lastFrameTs = 0;
+function worldLoop(ts){
+  requestAnimationFrame(worldLoop);
+  if(!lastFrameTs) lastFrameTs = ts;
+  var dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
+  lastFrameTs = ts;
+  if(W.paused || W.view !== "world"){
+    if(W.view !== "world") setStatus("🏘️ Resting in town — the road waits.");
+    renderWorldFrame();
+    return;
+  }
+  if(W.mode === "walk") walkTick(dt);
+  else if(W.mode === "approach" || W.mode === "bossApproach") approachTick(dt);
+  else if(W.mode === "fight" || W.mode === "boss") combatTick(dt);
+  npcTick(dt);
+  sceneryTick();
+  renderWorldFrame();
+  if(ts - W.lastHud > 250){
+    W.lastHud = ts;
+    renderWorldHud();
+    if(W.mode === "walk" && performance.now() > W.statusUntil){
+      setStatus("🚶 Walking through " + zoneDef().name + "…");
+    }
+  }
+}
+
+/* ---------- views & party picker ---------- */
+function setView(v){
+  W.view = v;
+  el("worldView").style.display = v === "world" ? "" : "none";
+  el("townView").style.display = v === "town" ? "" : "none";
+  el("navWorld").className = "btn" + (v === "world" ? " sel" : "");
+  el("navTown").className = "btn" + (v === "town" ? " sel" : "");
+  window.scrollTo(0, 0);
+}
+function openParty(){
+  var ids = partyIds();
+  var html = "";
+  HEROES.forEach(function(h){
+    var o = S.heroes[h.id];
+    if(!o) return;
+    var st = heroStats(h, o.lvl);
+    var inP = ids.indexOf(h.id) >= 0;
+    var lead = ids[0] === h.id;
+    html += '<div class="partyrow"><div style="font-size:24px;">' + h.icon + '</div>' +
+      '<div style="flex:1;"><b>' + h.name + '</b> <span class="st' + h.star + '">' + starsStr(h.star) + '</span><br>' +
+      '<span style="color:var(--muted); font-size:12px;">' + h.cls + ' · Lv ' + o.lvl + ' · ⚔ ' + st.atk + ' · ❤ ' + st.hp + ' · 💥 ' + st.crit + '%</span></div>' +
+      '<button class="btn small' + (inP ? " gold" : "") + '" data-party="' + h.id + '">' + (lead ? "⭐ Lead" : inP ? "✓ In party" : "Add") + '</button></div>';
+  });
+  if(!html) html = '<p style="color:var(--muted);">No heroes yet — summon some in Town!</p>';
+  el("partyList").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-party]"), function(b){
+    b.addEventListener("click", function(){ toggleParty(b.getAttribute("data-party")); });
+  });
+  el("partyModal").className = "modal";
+}
+function toggleParty(id){
+  var ids = partyIds();
+  var i = ids.indexOf(id);
+  if(i >= 0){
+    if(ids.length <= 1){ toast("Your party needs at least one hero"); return; }
+    ids.splice(i, 1);
+  } else {
+    if(ids.length >= 4){ toast("Party is full (4 heroes)"); return; }
+    ids.push(id);
+  }
+  S.party = ids;
+  S.partyAuto = false;
+  save();
+  buildPartySprites();
+  openParty();
+}
+function initWorld(){
+  applyZoneTheme();
+  resetScenery();
+  buildPartySprites();
+  spawnNPCs();
+  W.started = true;
+  el("navWorld").addEventListener("click", function(){ setView("world"); });
+  el("navTown").addEventListener("click", function(){ setView("town"); });
+  el("townBtn").addEventListener("click", function(){ setView("town"); });
+  el("pauseBtn").addEventListener("click", function(){
+    W.paused = !W.paused;
+    el("pauseBtn").textContent = W.paused ? "▶ Resume" : "⏸ Pause";
+    setStatus(W.paused ? "⏸ Paused — your party catches its breath." : "🚶 Walking through " + zoneDef().name + "…", W.paused ? 0 : 800);
+  });
+  el("partyBtn").addEventListener("click", openParty);
+  el("partyClose").addEventListener("click", function(){ el("partyModal").className = "modal hidden"; });
+  el("defeatTown").addEventListener("click", function(){ recoverFromDefeat(true); });
+  el("defeatRetry").addEventListener("click", function(){ recoverFromDefeat(false); });
+  el("zoneContinue").addEventListener("click", continueFromZoneClear);
+  renderWorldHud();
+  requestAnimationFrame(worldLoop);
+}
+
 /* ============================== OFFLINE ============================== */
 var pendingOffline = 0;
 function checkOffline(){
@@ -992,13 +1950,14 @@ el("offlineCollect").addEventListener("click", function(){
 el("resetBtn").addEventListener("click", function(){
   if(window.confirm("Reset your MYTHERA save and start over?")){
     resetting = true;
-    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V1); } catch(e){}
+    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY_V2); localStorage.removeItem(SAVE_KEY_V1); } catch(e){}
     location.reload();
   }
 });
 
 render();
 save();
+initWorld();
 
 var lastTick = Date.now();
 var lastMult = boostMult();
