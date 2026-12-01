@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HASHPUP — Every Hash Counts</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0f0c08; --bg2:#171208; --panel:#1d160b; --panel2:#271c0e;
+    --line:#3d2c14; --amber:#f0a832; --amber2:#ffcf6b; --txt:#f5ecdc; --muted:#b3a184;
+    --good:#6fce62; --bad:#e05d5d; --blue:#4aa3ff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:radial-gradient(120% 55% at 50% -10%, #3a2708 0%, var(--bg) 58%) fixed, var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    max-width:480px; margin:0 auto; height:100dvh; display:flex; flex-direction:column; overflow:hidden;
+  }
+  /* ---------- HUD ---------- */
+  #hud{
+    padding:12px 14px 10px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(39,28,14,.96), rgba(23,18,8,.96));
+  }
+  #hud .row1{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
+  #hud .brand{font-weight:900; letter-spacing:1px; color:var(--amber); font-size:15px;}
+  #hud .brand small{display:block; color:var(--muted); font-weight:600; letter-spacing:2px; font-size:9px; text-transform:uppercase;}
+  #balWrap{text-align:right;}
+  #bal{font-size:26px; font-weight:900; color:#fff; line-height:1;}
+  #bal small{font-size:13px; color:var(--amber); font-weight:800;}
+  #hpsLine{font-size:12px; color:var(--muted); margin-top:3px; text-align:right;}
+  #hpsLine b{color:var(--good);}
+  .energyRow{margin-top:10px;}
+  .energyRow .lab{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:4px;}
+  .energyRow .lab b{color:var(--amber2);}
+  .bar{height:12px; border-radius:7px; background:#0a0703; border:1px solid var(--line); overflow:hidden;}
+  .bar > div{height:100%; border-radius:7px; transition:width .18s ease;}
+  #energyFill{background:linear-gradient(90deg,#d9832b,var(--amber),var(--amber2)); width:100%;}
+  /* ---------- main scroll area ---------- */
+  #main{flex:1; overflow-y:auto; padding:14px 12px 18px; -webkit-overflow-scrolling:touch;}
+  .view{display:none;}
+  .view.active{display:block;}
+  section{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;}
+  section h2{margin:0 0 10px; font-size:16px; color:var(--amber2);}
+  section h2 .hint{font-size:11px; color:var(--muted); float:right; margin-top:4px; font-weight:600;}
+  p.note{color:var(--muted); font-size:13px; line-height:1.5; margin:6px 0;}
+  /* ---------- mine view ---------- */
+  .epochLine{text-align:center; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin:2px 0 8px;}
+  .epochLine b{color:var(--amber2);}
+  .blockBox{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:6px;}
+  .blockBox .lab{display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .blockBox .lab b{color:#fff;}
+  #blockFill{background:linear-gradient(90deg,#3f7fd1,var(--blue),#8fd0ff); width:0%;}
+  .tapwrap{text-align:center; padding:16px 0 6px; position:relative;}
+  #tapBtn{
+    width:196px; height:196px; border-radius:50%; border:3px solid var(--amber);
+    background:radial-gradient(circle at 50% 30%, #5a3c10 0%, #33200a 58%, #1d1206 100%);
+    cursor:pointer; position:relative; user-select:none; touch-action:manipulation;
+    box-shadow:0 0 38px rgba(240,168,50,.30), inset 0 0 30px rgba(0,0,0,.55);
+    transition:transform .06s ease;
+  }
+  #tapBtn:active{transform:scale(.955);}
+  #tapBtn .pup{font-size:86px; line-height:1; display:block; margin-top:16px; filter:drop-shadow(0 6px 8px rgba(0,0,0,.5));}
+  #tapBtn .pick{font-size:30px; display:block; margin-top:2px;}
+  #tapBtn.noenergy{filter:grayscale(.7) brightness(.6);}
+  .tapHint{text-align:center; color:var(--muted); font-size:13px; margin-top:10px;}
+  .tapHint b{color:var(--amber2);}
+  .floater{
+    position:absolute; font-weight:900; color:var(--amber2); pointer-events:none;
+    text-shadow:0 2px 6px rgba(0,0,0,.7); animation:floatUp 0.9s ease-out forwards; z-index:5;
+  }
+  @keyframes floatUp{0%{opacity:0; transform:translateY(6px) scale(.85);} 15%{opacity:1;} 100%{opacity:0; transform:translateY(-84px) scale(1.12);}}
+  .statGrid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .stat{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:9px 6px; text-align:center;}
+  .stat .v{font-size:16px; font-weight:800; color:#fff;}
+  .stat .k{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px;}
+  /* ---------- buttons & shop ---------- */
+  .btn{
+    display:inline-block; border:1px solid var(--amber); background:linear-gradient(180deg,#8a5a14,#6b430c);
+    color:#fff; font-weight:800; font-size:14px; padding:10px 16px; border-radius:11px; cursor:pointer;
+  }
+  .btn:disabled{opacity:.38; cursor:not-allowed; filter:grayscale(.5);}
+  .btn.big{width:100%; padding:13px; font-size:15px;}
+  .shopItem{display:flex; gap:10px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line);}
+  .shopItem:last-child{border-bottom:none; padding-bottom:2px;}
+  .shopItem .ico{font-size:30px; width:44px; text-align:center; flex:none;}
+  .shopItem .info{flex:1; min-width:0;}
+  .shopItem .nm{font-weight:800; font-size:14px;}
+  .shopItem .nm .lvl{color:var(--amber); font-size:12px; font-weight:800;}
+  .shopItem .ds{font-size:12px; color:var(--muted); margin-top:2px; line-height:1.4;}
+  .shopItem .buy{flex:none; min-width:86px; text-align:center; padding:9px 8px; font-size:13px;}
+  .shopItem .buy small{display:block; font-size:10px; font-weight:600; opacity:.85;}
+  /* ---------- tasks ---------- */
+  .task{display:flex; gap:10px; align-items:center; padding:11px 0; border-bottom:1px solid var(--line);}
+  .task:last-child{border-bottom:none;}
+  .task .info{flex:1;}
+  .task .nm{font-weight:700; font-size:14px;}
+  .task .pr{font-size:12px; color:var(--muted); margin-top:3px;}
+  .task .rw{color:var(--amber2); font-weight:800; font-size:12px;}
+  .task .claim{flex:none; min-width:78px; text-align:center;}
+  .doneTag{color:var(--good); font-weight:800; font-size:13px; flex:none; min-width:78px; text-align:center;}
+  /* ---------- leaderboard ---------- */
+  .lbRow{display:flex; align-items:center; gap:10px; padding:9px 8px; border-radius:9px; font-size:14px;}
+  .lbRow:nth-child(odd){background:rgba(255,255,255,.03);}
+  .lbRow .rk{width:30px; text-align:center; font-weight:900; color:var(--muted); flex:none;}
+  .lbRow .who{flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .lbRow .amt{font-weight:800; color:var(--amber2);}
+  .lbRow.me{background:linear-gradient(90deg, rgba(240,168,50,.20), rgba(240,168,50,.05)); border:1px solid var(--amber);}
+  .lbRow.me .who{color:#fff;}
+  /* ---------- referral / wallet ---------- */
+  .refBox{display:flex; gap:8px; margin-top:8px;}
+  .refBox input{
+    flex:1; min-width:0; background:#0a0703; border:1px solid var(--line); border-radius:10px;
+    color:var(--amber2); padding:11px; font-size:12px;
+  }
+  .center{text-align:center;}
+  .bigIco{font-size:52px; margin:8px 0;}
+  /* ---------- bottom nav ---------- */
+  #nav{
+    display:flex; border-top:1px solid var(--line); background:rgba(15,12,8,.97);
+    padding:6px 2px calc(6px + env(safe-area-inset-bottom));
+  }
+  #nav button{
+    flex:1; background:none; border:none; color:var(--muted); cursor:pointer;
+    font-size:10px; font-weight:700; padding:5px 0 3px; border-radius:9px; letter-spacing:.3px;
+  }
+  #nav button .ni{display:block; font-size:21px; margin-bottom:2px;}
+  #nav button.active{color:var(--amber2); background:rgba(240,168,50,.10);}
+  /* ---------- modal / toast ---------- */
+  #modalWrap{
+    position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; z-index:50;
+    align-items:center; justify-content:center; padding:20px;
+  }
+  #modalWrap.show{display:flex;}
+  #modal{
+    background:var(--panel2); border:1px solid var(--amber); border-radius:16px; padding:22px 18px;
+    max-width:340px; width:100%; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.6);
+  }
+  #modal h3{margin:0 0 8px; color:var(--amber2); font-size:19px;}
+  #modal .amt{font-size:30px; font-weight:900; color:#fff; margin:8px 0;}
+  #toast{
+    position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px);
+    background:#2c1f0d; border:1px solid var(--amber); color:var(--amber2); font-weight:700; font-size:13px;
+    padding:10px 16px; border-radius:24px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:60;
+    max-width:88%; text-align:center;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  footer{color:var(--muted); font-size:11px; text-align:center; line-height:1.6; padding:4px 10px 0;}
+  footer button{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:11px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="row1">
+    <div class="brand">🐶 HASHPUP<small>Every hash counts</small></div>
+    <div id="balWrap">
+      <div id="bal">0 <small>$HPUP</small></div>
+      <div id="hpsLine">⚡ <b>0</b>/s auto</div>
+    </div>
+  </div>
+  <div class="energyRow">
+    <div class="lab"><span>🔋 Energy</span><b id="energyTxt">100 / 100</b></div>
+    <div class="bar"><div id="energyFill"></div></div>
+  </div>
+</div>
+
+<div id="main">
+
+  <!-- ============ MINE ============ -->
+  <div class="view active" id="view-mine">
+    <div class="epochLine">Epoch <b id="epochNum">1</b> · Block <b id="blockNumTop">#1</b></div>
+    <div class="blockBox">
+      <div class="lab"><span>⛏️ Mining block <b id="blockNum">#1</b></span><b id="blockTxt">0 / 5,000</b></div>
+      <div class="bar"><div id="blockFill"></div></div>
+      <div class="lab" style="margin:6px 0 0;"><span>Block reward</span><b id="blockRewardTxt" style="color:var(--amber2);">+250 $HPUP</b></div>
+    </div>
+    <div class="tapwrap" id="tapWrap">
+      <button id="tapBtn" aria-label="Tap to mine">
+        <span class="pup">🐶</span>
+        <span class="pick">⛏️</span>
+      </button>
+      <div class="tapHint">Tap the pup to mine — <b id="tapPowerTxt">+1</b> per tap · costs 1 energy</div>
+    </div>
+    <section>
+      <h2>📊 Your Kennel Stats</h2>
+      <div class="statGrid">
+        <div class="stat"><div class="v" id="stTotal">0</div><div class="k">Total mined</div></div>
+        <div class="stat"><div class="v" id="stBlocks">0</div><div class="k">Blocks</div></div>
+        <div class="stat"><div class="v" id="stTaps">0</div><div class="k">Taps</div></div>
+      </div>
+    </section>
+    <section>
+      <h2>🎁 Daily Bonus <span class="hint">resets every day</span></h2>
+      <p class="note">Come back every day and grab a free stack of $HPUP for the kennel.</p>
+      <button class="btn big" id="dailyBtn">Claim +500 $HPUP</button>
+    </section>
+  </div>
+
+  <!-- ============ UPGRADES ============ -->
+  <div class="view" id="view-upgrades">
+    <section>
+      <h2>🛠️ Pup Upgrades</h2>
+      <div id="shopCore"></div>
+    </section>
+    <section>
+      <h2>🖥️ Auto-Mining Rigs</h2>
+      <p class="note">Rigs dig on their own, hash by hash — even while you're away (offline earnings capped at 4 hours).</p>
+      <div id="shopRigs"></div>
+    </section>
+  </div>
+
+  <!-- ============ TASKS ============ -->
+  <div class="view" id="view-tasks">
+    <section>
+      <h2>📋 Kennel Tasks</h2>
+      <div id="taskList"></div>
+    </section>
+  </div>
+
+  <!-- ============ INVITE ============ -->
+  <div class="view" id="view-invite">
+    <section>
+      <h2>🎁 Invite the Pack</h2>
+      <p class="note">Share your personal link. When the HashPup bot goes live, every pup who joins through your link is counted as your referral — referral rewards unlock at launch.</p>
+      <div class="refBox">
+        <input id="refLink" readonly value="">
+        <button class="btn" id="copyRefBtn">Copy</button>
+      </div>
+      <p class="note" style="margin-top:10px;">Referrals are tracked and counted when the bot launches — this demo build keeps your link ready to share.</p>
+    </section>
+  </div>
+
+  <!-- ============ RANK ============ -->
+  <div class="view" id="view-rank">
+    <section>
+      <h2>🏆 Top Miners <span class="hint">demo board</span></h2>
+      <div id="lbList"></div>
+      <p class="note">Demo leaderboard — the pack shown here is fictional; your row is live and climbs with your total mined.</p>
+    </section>
+  </div>
+
+  <!-- ============ WALLET ============ -->
+  <div class="view" id="view-wallet">
+    <section class="center">
+      <div class="bigIco">👛</div>
+      <h2 style="float:none;">TON Wallet</h2>
+      <p class="note">$HPUP currently lives inside the game as your mining balance. On-chain wallet connection arrives with the full launch.</p>
+      <button class="btn big" disabled>Connect TON Wallet — Coming Soon</button>
+      <p class="note" style="margin-top:12px;">HashPup will <b>never</b> ask for your seed phrase or a payment to play. Anyone who does is not us.</p>
+    </section>
+    <footer>
+      HashPup is a demo mini-app. $HPUP is an in-game balance only — not a token, no monetary value promised.<br>
+      <button id="resetBtn">Reset save</button>
+    </footer>
+  </div>
+
+</div>
+
+<div id="nav">
+  <button data-view="mine" class="active"><span class="ni">⛏️</span>Mine</button>
+  <button data-view="upgrades"><span class="ni">🛠️</span>Upgrades</button>
+  <button data-view="tasks"><span class="ni">📋</span>Tasks</button>
+  <button data-view="invite"><span class="ni">🎁</span>Invite</button>
+  <button data-view="rank"><span class="ni">🏆</span>Rank</button>
+  <button data-view="wallet"><span class="ni">👛</span>Wallet</button>
+</div>
+
+<div id="modalWrap">
+  <div id="modal">
+    <h3 id="modalTitle">Welcome back! 🐾</h3>
+    <p class="note" id="modalText">Your rigs kept digging while you were away:</p>
+    <div class="amt" id="modalAmt">+0 $HPUP</div>
+    <button class="btn big" id="modalBtn">Claim</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ================= HASHPUP — original hash-mining mini-app ================= */
+var SAVE_KEY = "hashpup_save_v1";
+var BLOCK_SIZE = 5000;          /* hashes per block */
+var BLOCKS_PER_EPOCH = 10;
+var OFFLINE_CAP_SEC = 4 * 3600; /* 4 hours */
+var DAILY_BONUS = 500;
+
+/* ---------- config ---------- */
+var CORE = [
+  { id:"tap",   ico:"👆", name:"Stronger Paw",   desc:"Dig harder with every tap.",        base:100,  unit:"/tap",   per:1 },
+  { id:"tank",  ico:"🔋", name:"Bigger Bowl",    desc:"A deeper energy bowl for longer digging sessions.", base:120, unit:" max energy", per:100 },
+  { id:"regen", ico:"💤", name:"Power Naps",     desc:"Recover energy faster between digs.", base:200, unit:"/s energy regen", per:0.5 }
+];
+var RIGS = [
+  { id:"rusty",   ico:"🖥️", name:"Rusty GPU",     desc:"A dusty old card that still crunches hashes.", base:150,  hps:1 },
+  { id:"turbo",   ico:"🚀", name:"Turbo Rig",     desc:"Overclocked and loud — the neighbours complain.", base:1200, hps:8 },
+  { id:"quantum", ico:"🔮", name:"Quantum Kennel", desc:"A kennel that mines in several timelines at once.", base:7500, hps:45 }
+];
+var TASKS = [
+  { id:"mine1000", name:"First Big Dig",   desc:"Mine 1,000 total hashes", reward:150, metric:function(s){return s.totalMined;}, goal:1000 },
+  { id:"buy3",     name:"Tooling Up",      desc:"Buy any 3 upgrades or rigs", reward:200, metric:function(s){return s.upgradesBought;}, goal:3 },
+  { id:"block1",   name:"Block Breaker",   desc:"Complete 1 full block", reward:300, metric:function(s){return s.blocksDone;}, goal:1 }
+];
+var LB_BOTS = [
+  { name:"HashHound_88", amt:2450000 }, { name:"SirBarksalot", amt:1180000 },
+  { name:"NonceNugget", amt:640000 },   { name:"ByteBarker", amt:310000 },
+  { name:"MinerMutt", amt:145000 },     { name:"PupNonce", amt:52000 },
+  { name:"KernelKennel", amt:18000 },   { name:"WaggingMiner", amt:6500 },
+  { name:"DiggyPup", amt:1800 },        { name:"NewPupOnTheBlock", amt:250 }
+];
+
+/* ---------- state ---------- */
+function freshState(){
+  return {
+    balance:0, totalMined:0, taps:0, blocksDone:0, blockProgress:0,
+    energy:100, upgrades:{ tap:0, tank:0, regen:0 },
+    rigs:{ rusty:0, turbo:0, quantum:0 },
+    upgradesBought:0, tasksClaimed:{}, lastDaily:"", refId:"",
+    lastSeen:Date.now()
+  };
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) return freshState();
+    var s = JSON.parse(raw), f = freshState();
+    for(var k in f){ if(s[k] === undefined) s[k] = f[k]; }
+    for(var u in f.upgrades){ if(s.upgrades[u] === undefined) s.upgrades[u] = 0; }
+    for(var r in f.rigs){ if(s.rigs[r] === undefined) s.rigs[r] = 0; }
+    return s;
+  }catch(e){ return freshState(); }
+}
+var S = load();
+if(!S.refId){
+  S.refId = Math.random().toString(36).slice(2,8) + Math.floor(Math.random()*90+10);
+}
+function save(){ S.lastSeen = Date.now(); try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ---------- derived stats ---------- */
+function tapPower(){ return 1 + S.upgrades.tap; }
+function maxEnergy(){ return 100 + S.upgrades.tank * 100; }
+function energyRegen(){ return 1 + S.upgrades.regen * 0.5; }
+function hashesPerSec(){
+  var t = 0;
+  for(var i=0;i<RIGS.length;i++) t += S.rigs[RIGS[i].id] * RIGS[i].hps;
+  return t;
+}
+function blockNumber(){ return S.blocksDone + 1; }
+function epochNumber(){ return Math.floor(S.blocksDone / BLOCKS_PER_EPOCH) + 1; }
+function blockReward(){ return 250 + (blockNumber() - 1) * 50; }
+function coreCost(c){ return Math.ceil(c.base * Math.pow(1.6, S.upgrades[c.id])); }
+function rigCost(r){ return Math.ceil(r.base * Math.pow(1.6, S.rigs[r.id])); }
+
+/* ---------- formatting ---------- */
+function fmt(n){
+  n = Math.floor(n);
+  if(n < 1000) return "" + n;
+  var units = ["K","M","B","T","Qa","Qi"], v = n, i = -1;
+  while(v >= 1000 && i < units.length - 1){ v /= 1000; i++; }
+  return (v >= 100 ? Math.floor(v) : (Math.round(v*10)/10)) + units[i];
+}
+function fmtFull(n){ return Math.floor(n).toLocaleString("en-US"); }
+
+/* ---------- telegram ---------- */
+var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if(tg){
+  try{
+    tg.ready(); tg.expand();
+    var tp = tg.themeParams || {};
+    if(tp.bg_color) document.documentElement.style.setProperty("--bg", tp.bg_color);
+  }catch(e){}
+}
+function haptic(kind){
+  if(tg && tg.HapticFeedback){
+    try{
+      if(kind === "success") tg.HapticFeedback.notificationOccurred("success");
+      else tg.HapticFeedback.impactOccurred("light");
+    }catch(e){}
+  }
+}
+
+/* ---------- dom ---------- */
+function $(id){ return document.getElementById(id); }
+var els = {
+  bal:$("bal"), hps:$("hpsLine"), energyTxt:$("energyTxt"), energyFill:$("energyFill"),
+  epoch:$("epochNum"), blockTop:$("blockNumTop"), blockNum:$("blockNum"),
+  blockTxt:$("blockTxt"), blockFill:$("blockFill"), blockReward:$("blockRewardTxt"),
+  tapBtn:$("tapBtn"), tapWrap:$("tapWrap"), tapPower:$("tapPowerTxt"),
+  stTotal:$("stTotal"), stBlocks:$("stBlocks"), stTaps:$("stTaps"),
+  dailyBtn:$("dailyBtn"), toast:$("toast")
+};
+var toastTimer = null;
+function toast(msg){
+  els.toast.textContent = msg;
+  els.toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ els.toast.classList.remove("show"); }, 2400);
+}
+
+/* ---------- economy core ---------- */
+function earn(amount, fromTap){
+  if(amount <= 0) return;
+  S.balance += amount;
+  S.totalMined += amount;
+  S.blockProgress += amount;
+  while(S.blockProgress >= BLOCK_SIZE){
+    S.blockProgress -= BLOCK_SIZE;
+    S.blocksDone++;
+    var reward = 250 + (S.blocksDone - 1) * 50; /* completed block's tier */
+    S.balance += reward;
+    S.totalMined += reward;
+    toast("🧱 Block #" + S.blocksDone + " mined! +" + fmtFull(reward) + " $HPUP bonus");
+    haptic("success");
+  }
+}
+
+/* ---------- tap ---------- */
+els.tapBtn.addEventListener("click", function(ev){
+  if(S.energy < 1){
+    toast("😴 Out of energy — let the pup rest a second!");
+    return;
+  }
+  S.energy -= 1;
+  S.taps++;
+  var gain = tapPower();
+  earn(gain, true);
+  haptic("tap");
+  var r = els.tapWrap.getBoundingClientRect();
+  var x = (ev.clientX ? ev.clientX - r.left : r.width/2) + (Math.random()*36 - 18);
+  var y = (ev.clientY ? ev.clientY - r.top : 60);
+  var f = document.createElement("div");
+  f.className = "floater";
+  f.textContent = "+" + fmt(gain);
+  f.style.left = x + "px"; f.style.top = y + "px"; f.style.fontSize = (19 + Math.random()*7) + "px";
+  els.tapWrap.appendChild(f);
+  setTimeout(function(){ f.remove(); }, 950);
+  save(); render();
+});
+
+/* ---------- shop rendering ---------- */
+function shopRow(opts){
+  var row = document.createElement("div");
+  row.className = "shopItem";
+  row.innerHTML =
+    '<div class="ico">' + opts.ico + '</div>' +
+    '<div class="info"><div class="nm">' + opts.name + ' <span class="lvl">' + opts.lvlTxt + '</span></div>' +
+    '<div class="ds">' + opts.desc + '<br>' + opts.effect + '</div></div>';
+  var b = document.createElement("button");
+  b.className = "btn buy";
+  b.innerHTML = fmtFull(opts.cost) + " <small>$HPUP</small>";
+  b.disabled = S.balance < opts.cost;
+  b.addEventListener("click", function(){
+    if(S.balance < opts.cost) return;
+    S.balance -= opts.cost;
+    S.upgradesBought++;
+    opts.apply();
+    haptic("success");
+    toast("✅ " + opts.name + " acquired!");
+    save(); render();
+  });
+  row.appendChild(b);
+  return row;
+}
+function renderShop(){
+  var core = $("shopCore"); core.innerHTML = "";
+  CORE.forEach(function(c){
+    var lvl = S.upgrades[c.id];
+    var cur = c.id === "tap" ? tapPower() : (c.id === "tank" ? maxEnergy() : energyRegen());
+    var nxt = c.id === "regen" ? (Math.round((cur + c.per)*10)/10) : cur + c.per;
+    core.appendChild(shopRow({
+      ico:c.ico, name:c.name, lvlTxt:"Lv." + lvl, desc:c.desc,
+      effect:"Now: <b>" + cur + c.unit + "</b> → Next: <b>" + nxt + c.unit + "</b>",
+      cost:coreCost(c),
+      apply:function(){ S.upgrades[c.id]++; if(c.id === "tank") S.energy = maxEnergy(); }
+    }));
+  });
+  var rigs = $("shopRigs"); rigs.innerHTML = "";
+  RIGS.forEach(function(r){
+    var owned = S.rigs[r.id];
+    rigs.appendChild(shopRow({
+      ico:r.ico, name:r.name, lvlTxt:"×" + owned, desc:r.desc,
+      effect:"Each digs <b>" + r.hps + " hashes/s</b>" + (owned ? " · Fleet total: <b>" + (owned*r.hps) + "/s</b>" : ""),
+      cost:rigCost(r),
+      apply:function(){ S.rigs[r.id]++; }
+    }));
+  });
+}
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  var list = $("taskList"); list.innerHTML = "";
+  TASKS.forEach(function(t){
+    var prog = Math.min(t.metric(S), t.goal), claimed = !!S.tasksClaimed[t.id];
+    var row = document.createElement("div");
+    row.className = "task";
+    row.innerHTML =
+      '<div class="info"><div class="nm">' + t.name + '</div>' +
+      '<div class="pr">' + t.desc + ' — ' + fmtFull(prog) + ' / ' + fmtFull(t.goal) + '</div>' +
+      '<div class="rw">Reward: +' + t.reward + ' $HPUP</div></div>';
+    if(claimed){
+      var d = document.createElement("div"); d.className = "doneTag"; d.textContent = "✔ Done";
+      row.appendChild(d);
+    } else {
+      var b = document.createElement("button");
+      b.className = "btn claim"; b.textContent = "Claim";
+      b.disabled = prog < t.goal;
+      b.addEventListener("click", function(){
+        if(t.metric(S) < t.goal || S.tasksClaimed[t.id]) return;
+        S.tasksClaimed[t.id] = true;
+        S.balance += t.reward;
+        haptic("success");
+        toast("🎉 Task complete! +" + t.reward + " $HPUP");
+        save(); render();
+      });
+      row.appendChild(b);
+    }
+    list.appendChild(row);
+  });
+}
+
+/* ---------- leaderboard ---------- */
+function renderRank(){
+  var rows = LB_BOTS.map(function(b){ return { name:b.name, amt:b.amt, me:false }; });
+  rows.push({ name:"You 🐶", amt:Math.floor(S.totalMined), me:true });
+  rows.sort(function(a,b){ return b.amt - a.amt; });
+  var list = $("lbList"); list.innerHTML = "";
+  rows.forEach(function(r, i){
+    var d = document.createElement("div");
+    d.className = "lbRow" + (r.me ? " me" : "");
+    d.innerHTML = '<div class="rk">' + (i+1) + '</div><div class="who">' + r.name + '</div><div class="amt">' + fmt(r.amt) + ' $HPUP</div>';
+    list.appendChild(d);
+  });
+}
+
+/* ---------- daily bonus ---------- */
+function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+function renderDaily(){
+  var claimed = S.lastDaily === todayStr();
+  els.dailyBtn.disabled = claimed;
+  els.dailyBtn.textContent = claimed ? "✔ Claimed — come back tomorrow" : "Claim +" + DAILY_BONUS + " $HPUP";
+}
+els.dailyBtn.addEventListener("click", function(){
+  if(S.lastDaily === todayStr()) return;
+  S.lastDaily = todayStr();
+  S.balance += DAILY_BONUS;
+  haptic("success");
+  toast("🎁 Daily bonus claimed! +" + DAILY_BONUS + " $HPUP");
+  save(); render();
+});
+
+/* ---------- referral ---------- */
+$("refLink").value = "https://t.me/HashPupBot?start=ref_" + S.refId;
+$("copyRefBtn").addEventListener("click", function(){
+  var inp = $("refLink");
+  function done(){ toast("🔗 Referral link copied!"); haptic("success"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(inp.value).then(done, function(){ inp.select(); document.execCommand("copy"); done(); });
+  } else { inp.select(); document.execCommand("copy"); done(); }
+});
+
+/* ---------- reset ---------- */
+$("resetBtn").addEventListener("click", function(){
+  if(!confirm("Reset your HashPup save? Balance, rigs and progress will be wiped.")) return;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+  S = freshState();
+  S.refId = Math.random().toString(36).slice(2,8) + Math.floor(Math.random()*90+10);
+  $("refLink").value = "https://t.me/HashPupBot?start=ref_" + S.refId;
+  save(); render();
+  toast("🗑️ Save reset. Fresh kennel, fresh pup!");
+});
+
+/* ---------- navigation ---------- */
+var navBtns = document.querySelectorAll("#nav button");
+navBtns.forEach(function(b){
+  b.addEventListener("click", function(){
+    navBtns.forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
+    $("view-" + b.getAttribute("data-view")).classList.add("active");
+    $("main").scrollTop = 0;
+    haptic("tap");
+    render();
+  });
+});
+
+/* ---------- render ---------- */
+function render(){
+  els.bal.innerHTML = fmt(S.balance) + " <small>$HPUP</small>";
+  els.hps.innerHTML = "⚡ <b>" + fmt(hashesPerSec()) + "</b>/s auto";
+  var me = maxEnergy();
+  els.energyTxt.textContent = Math.floor(S.energy) + " / " + me;
+  els.energyFill.style.width = Math.max(0, Math.min(100, S.energy / me * 100)) + "%";
+  els.tapBtn.classList.toggle("noenergy", S.energy < 1);
+  els.epoch.textContent = epochNumber();
+  els.blockTop.textContent = "#" + blockNumber();
+  els.blockNum.textContent = "#" + blockNumber();
+  els.blockTxt.textContent = fmtFull(S.blockProgress) + " / " + fmtFull(BLOCK_SIZE);
+  els.blockFill.style.width = Math.min(100, S.blockProgress / BLOCK_SIZE * 100) + "%";
+  els.blockReward.textContent = "+" + fmtFull(blockReward()) + " $HPUP";
+  els.tapPower.textContent = "+" + fmt(tapPower());
+  els.stTotal.textContent = fmt(S.totalMined);
+  els.stBlocks.textContent = fmt(S.blocksDone);
+  els.stTaps.textContent = fmt(S.taps);
+  renderShop(); renderTasks(); renderRank(); renderDaily();
+}
+
+/* ---------- offline earnings ---------- */
+var pendingOffline = 0;
+(function(){
+  var hps = hashesPerSec();
+  if(hps > 0 && S.lastSeen){
+    var away = Math.min((Date.now() - S.lastSeen) / 1000, OFFLINE_CAP_SEC);
+    if(away > 60){
+      pendingOffline = Math.floor(hps * away);
+      if(pendingOffline > 0){
+        $("modalAmt").textContent = "+" + fmtFull(pendingOffline) + " $HPUP";
+        $("modalWrap").classList.add("show");
+      }
+    }
+  }
+})();
+$("modalBtn").addEventListener("click", function(){
+  if(pendingOffline > 0){ earn(pendingOffline, false); pendingOffline = 0; }
+  $("modalWrap").classList.remove("show");
+  haptic("success");
+  save(); render();
+});
+
+/* ---------- main loop ---------- */
+var lastTick = Date.now();
+setInterval(function(){
+  var now = Date.now();
+  var dt = (now - lastTick) / 1000;
+  lastTick = now;
+  if(dt > 5) dt = 5; /* tab was asleep — offline handler covers real absences */
+  var hps = hashesPerSec();
+  if(hps > 0) earn(hps * dt, false);
+  S.energy = Math.min(maxEnergy(), S.energy + energyRegen() * dt);
+  render();
+}, 250);
+setInterval(save, 5000);
+window.addEventListener("beforeunload", save);
+document.addEventListener("visibilitychange", function(){ if(document.hidden) save(); });
+
+save();
+render();
+})();
+</script>
+</body>
+</html>
