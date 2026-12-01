@@ -7,471 +7,612 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
-    --bg:#070a14; --ink:#0a0f1e;
-    --line:rgba(255,255,255,.09);
-    --amber:#f0a832; --amber2:#ffcf6b; --gold-hi:#ffe9a8;
-    --txt:#f6efe0; --muted:#9aa7bd;
-    --good:#6fce62; --bad:#e05d5d; --blue:#5db4ff; --teal:#2dd4bf; --violet:#8b5cf6;
+    --ink:#4a2c14; --brown:#5b3a1e; --dark:#38220e;
+    --yel:#ffc93c; --yel2:#ffd964; --yelD:#f0a41c;
+    --cream:#fff7e0; --card:#fdf0cd;
+    --sky1:#8fd8f7; --sky2:#c9efff;
+    --sand:#f6d9a8; --sand2:#eec98f;
+    --teal1:#3a6b62; --teal2:#2b4f47;
+    --orange:#ff9d3c; --red:#e23b3b; --green:#6ab04c;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;height:100%;}
   body{
-    background:var(--bg);
-    color:var(--txt);
+    background:#79c7e8; color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     max-width:480px; margin:0 auto; height:100dvh; display:flex; flex-direction:column; overflow:hidden;
+    position:relative; font-weight:600;
+  }
+  /* ---------- chunky cartoon primitives ---------- */
+  .btn{
+    font-family:inherit; font-weight:900; color:var(--ink);
+    background:linear-gradient(180deg,var(--yel2),var(--yel) 55%,var(--yelD));
+    border:3px solid var(--ink); border-radius:20px;
+    box-shadow:0 5px 0 var(--ink);
+    padding:12px 18px; font-size:16px; cursor:pointer;
+    transition:transform .06s ease, box-shadow .06s ease, filter .15s ease;
+  }
+  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 var(--ink);}
+  .btn:disabled{filter:grayscale(.65) brightness(.94); opacity:.6; cursor:not-allowed;}
+  .btn.big{width:100%; padding:15px; font-size:20px; border-radius:24px;}
+  .btn.small{padding:8px 14px; font-size:14px; border-radius:15px; box-shadow:0 4px 0 var(--ink);}
+  .btn.small:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink);}
+  .btn.brown{background:linear-gradient(180deg,#7a5230,#5b3a1e); color:#ffe9bd;}
+  .card{
+    background:var(--cream); border:3px solid var(--ink); border-radius:22px;
+    box-shadow:0 5px 0 rgba(56,34,14,.45); padding:14px;
+  }
+  .yellowCard{
+    background:linear-gradient(180deg,#ffd964,#ffc93c 70%,#ffb52e);
+    border:3px solid var(--ink); border-radius:24px;
+    box-shadow:0 5px 0 rgba(56,34,14,.55);
+  }
+  /* ---------- layout ---------- */
+  #main{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; position:relative;}
+  .view{display:none; min-height:100%;}
+  .view.active{display:block; animation:viewIn .28s cubic-bezier(.2,.7,.3,1) both;}
+  #view-home.active{display:flex; flex-direction:column;}
+  @keyframes viewIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+  .view.teal{background:linear-gradient(180deg,var(--teal1),var(--teal2)); padding:14px 12px 20px;}
+  /* ---------- HOME ---------- */
+  .homeWrap{
+    position:relative; flex:1 0 auto; min-height:100%; overflow:hidden;
+    padding:12px 12px 18px;
+    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 46%,#bfe8c9 57%,var(--sand) 58.5%,var(--sand) 100%);
+  }
+  .cloud{position:absolute; background:#fff; border-radius:99px; opacity:.92; z-index:0; animation:drift 26s linear infinite;}
+  .cloud::before,.cloud::after{content:""; position:absolute; background:#fff; border-radius:50%;}
+  .cloud.c1{width:92px; height:26px; top:120px; left:-30px;}
+  .cloud.c1::before{width:38px; height:38px; top:-18px; left:14px;}
+  .cloud.c1::after{width:28px; height:28px; top:-12px; left:48px;}
+  .cloud.c2{width:70px; height:20px; top:64px; right:-16px; animation-duration:34s; animation-delay:-12s;}
+  .cloud.c2::before{width:30px; height:30px; top:-14px; left:10px;}
+  .cloud.c2::after{width:22px; height:22px; top:-9px; left:38px;}
+  @keyframes drift{from{transform:translateX(-14px);} 50%{transform:translateX(20px);} to{transform:translateX(-14px);}}
+  .pines{position:absolute; left:0; right:0; bottom:41.5%; height:120px; z-index:0; pointer-events:none;}
+  .headerCard{position:relative; z-index:3; display:flex; align-items:center; gap:10px; padding:10px 14px;}
+  .headerCard .who{flex:1; min-width:0;}
+  .headerCard .nm{font-size:19px; font-weight:900; letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .headerCard .id{font-size:12.5px; font-weight:800; opacity:.75; margin-top:1px;}
+  .pawBtn{
+    flex:none; width:46px; height:46px; border-radius:50%; border:3px solid var(--ink);
+    background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--yel) 70%);
+    font-size:21px; cursor:pointer; box-shadow:0 3px 0 var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .pawBtn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--ink);}
+  .pillRow{position:relative; z-index:3; display:flex; gap:10px; margin-top:10px;}
+  .pill{
+    flex:1; display:flex; align-items:center; gap:9px; padding:7px 12px 7px 8px;
+    border:3px solid var(--ink); border-radius:99px; box-shadow:0 4px 0 rgba(56,34,14,.5);
+    background:linear-gradient(180deg,#ffd964,#ffc93c 70%,#ffb52e); min-width:0;
+  }
+  .pill.creamPill{background:linear-gradient(180deg,#fff8e2,#f3e3b3);}
+  .pill .pico{
+    flex:none; width:34px; height:34px; border-radius:50%; border:2.5px solid var(--ink);
+    background:radial-gradient(circle at 35% 30%, #fff3c4, var(--yelD));
+    display:flex; align-items:center; justify-content:center; font-size:17px;
+  }
+  .pill.creamPill .pico{background:radial-gradient(circle at 35% 30%, #ffffff, #d9e6ee);}
+  .pill .plab{font-size:9.5px; font-weight:900; letter-spacing:1.2px; opacity:.65; text-transform:uppercase;}
+  .pill .pval{font-size:16.5px; font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  /* scene */
+  .scene{position:relative; z-index:2; height:308px; margin-top:4px;}
+  .house{position:absolute; right:-14px; bottom:26px; width:138px; height:172px; z-index:1;}
+  .house .roof{position:absolute; top:-24px; left:-12px; width:162px; height:52px;
+    background:linear-gradient(180deg,#8a5a2b,#6e4520); border:3px solid var(--ink);
+    border-radius:10px; transform:rotate(-4deg);}
+  .house .wall{position:absolute; inset:22px 0 0 0; background:linear-gradient(180deg,#a06a35,#8a5a2b);
+    border:3px solid var(--ink); border-bottom:none; border-radius:6px 6px 0 0;}
+  .house .door{position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:52px; height:74px;
+    background:#4a2c14; border:3px solid var(--ink); border-bottom:none; border-radius:26px 26px 0 0;}
+  .sideCol{position:absolute; right:2px; top:6px; z-index:4; display:flex; flex-direction:column; gap:8px;}
+  .sideBtn{
+    width:86px; padding:7px 2px 6px; font-size:12px; border-radius:16px; text-align:center;
+    font-family:inherit; font-weight:900; color:var(--ink); cursor:pointer;
+    background:linear-gradient(180deg,var(--yel2),var(--yel) 60%,var(--yelD));
+    border:3px solid var(--ink); box-shadow:0 4px 0 var(--ink);
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  .sideBtn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--ink);}
+  .sideBtn .si{display:block; font-size:20px; line-height:1.1;}
+  .mound{
+    position:absolute; left:50%; bottom:16px; transform:translateX(-50%);
+    width:210px; height:52px; border-radius:50%; z-index:2;
+    background:radial-gradient(50% 100% at 50% 0%, #8a5a2b, #5b3a1e 75%);
+    border:3px solid rgba(56,34,14,.65);
+  }
+  .pupHome{position:absolute; left:50%; bottom:34px; transform:translateX(-50%); width:172px; z-index:3;}
+  .pupHome svg{width:100%; height:auto; display:block; filter:drop-shadow(0 6px 6px rgba(56,34,14,.35));}
+  .pupHome.idle svg{animation:breathe 3.2s ease-in-out infinite;}
+  .pupHome.mining svg{animation:digBounce .8s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{transform:translateY(0);} 50%{transform:translateY(-3px);}}
+  @keyframes digBounce{0%,100%{transform:translateY(0) rotate(-1.6deg);} 30%{transform:translateY(-7px) rotate(1.6deg);} 55%{transform:translateY(1px) rotate(-2.4deg);} 78%{transform:translateY(-3px) rotate(1deg);}}
+  .grassStrip{position:absolute; left:-12px; right:-12px; bottom:0; height:0;}
+  /* depth meter */
+  .meterWrap{position:absolute; left:2px; top:2px; z-index:4; width:104px;}
+  .meterLab{color:#fff; font-weight:900; font-size:13px; line-height:1.2; white-space:nowrap;
+    -webkit-text-stroke:.4px rgba(56,34,14,.4);
+    text-shadow:0 2px 0 rgba(56,34,14,.6), 1px 0 0 rgba(56,34,14,.35), -1px 0 0 rgba(56,34,14,.35);}
+  .meterLab small{display:block; font-size:11.5px;}
+  .meterBody{position:relative; margin:6px 0 6px 4px; height:158px;}
+  .meterWrap .meterLab:last-child{margin-top:27px;}
+  .meterTrack{
+    position:absolute; left:0; top:0; width:17px; height:100%;
+    background:#54707e; border:3px solid var(--ink); border-radius:99px; overflow:hidden;
+  }
+  .meterFill{
+    position:absolute; left:0; right:0; bottom:0; height:0%;
+    background:linear-gradient(180deg,#ffe066,var(--yelD)); border-radius:99px;
+    transition:height .5s ease;
+  }
+  .meterChip{
+    position:absolute; left:25px; transform:translateY(50%);
+    background:linear-gradient(180deg,#fff3cf,#ffd964); border:3px solid var(--ink); border-radius:13px;
+    box-shadow:0 3px 0 rgba(56,34,14,.5); padding:4px 8px; text-align:center; min-width:58px;
+    transition:bottom .5s ease;
+  }
+  .meterChip .d1{font-size:14.5px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums;}
+  .meterChip .d2{font-size:10.5px; font-weight:800; opacity:.7; margin-top:2px; font-variant-numeric:tabular-nums;}
+  /* status + main action */
+  .statusPill{
+    position:relative; z-index:3; margin:2px auto 10px; max-width:330px;
+    background:linear-gradient(180deg,#5b3a1e,#432a12); color:#fff;
+    border:3px solid var(--ink); border-radius:99px; box-shadow:0 4px 0 rgba(56,34,14,.55);
+    text-align:center; font-weight:900; font-size:16.5px; padding:9px 14px;
+    font-variant-numeric:tabular-nums;
+  }
+  .statusPill .bolt{color:var(--yel); margin-right:5px;}
+  .homeAction{position:relative; z-index:3;}
+  .homeNote{position:relative; z-index:3; text-align:center; font-size:12px; font-weight:700; color:#8a5a2b; margin-top:10px;}
+  /* ---------- HERO / SKINS ---------- */
+  .heroHead{display:flex; align-items:center; gap:10px; padding:10px 14px; margin-bottom:12px;}
+  .heroHead .cartIco{
+    width:44px; height:44px; flex:none; border-radius:50%; border:3px solid var(--ink);
+    background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--yel));
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+  }
+  .heroHead h2{margin:0; font-size:21px; font-weight:900; letter-spacing:.5px; flex:1;}
+  .gemPill{
+    display:flex; align-items:center; gap:6px; background:#fff; border:3px solid var(--ink);
+    border-radius:99px; padding:5px 13px; font-weight:900; font-size:15px; font-variant-numeric:tabular-nums;
+    box-shadow:0 3px 0 rgba(56,34,14,.4);
+  }
+  .subTabs{
+    display:flex; background:#432a12; border:3px solid var(--ink); border-radius:18px; padding:5px; gap:5px; margin-bottom:14px;
+  }
+  .subTabs button{
+    flex:1; font-family:inherit; font-weight:900; font-size:15px; padding:9px 4px; border-radius:13px;
+    border:3px solid transparent; background:transparent; color:#e8d9bd; cursor:pointer;
+  }
+  .subTabs button.active{
+    background:linear-gradient(180deg,var(--yel2),var(--yel) 60%,var(--yelD)); color:var(--ink); border-color:var(--ink);
+    box-shadow:0 3px 0 var(--ink);
+  }
+  .skinGrid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .skinCard{background:var(--cream); border:3px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(56,34,14,.45); padding:10px;}
+  .skinCard .snm{font-weight:900; font-size:15.5px; margin-bottom:4px;}
+  .skinCard .simg{background:#e9e4d2; border-radius:14px; padding:6px 10px 0;}
+  .skinCard .simg svg{width:100%; height:auto; display:block;}
+  .skinCard .btn{width:100%; margin-top:10px; padding:10px 6px; font-size:15px;}
+  .pkgCard{display:flex; align-items:center; gap:12px; margin-bottom:12px;}
+  .pkgCard .pic{font-size:40px;}
+  .pkgCard .pinfo{flex:1;}
+  .pkgCard .pnm{font-weight:900; font-size:16.5px;}
+  .pkgCard .pds{font-size:12.5px; opacity:.7; font-weight:700;}
+  /* ---------- FRIENDS ---------- */
+  .banner{position:relative; overflow:hidden; padding:16px; margin-bottom:12px;}
+  .banner .tag{
+    display:inline-block; background:#432a12; color:var(--yel2); font-size:11px; font-weight:900;
+    letter-spacing:1.4px; padding:5px 11px; border-radius:99px; margin-bottom:8px;
+  }
+  .banner h2{margin:0 0 6px; font-size:24px; font-weight:900;}
+  .banner p{margin:0; font-size:14px; line-height:1.45; font-weight:700; max-width:76%;}
+  .banner p b{color:#a34d12;}
+  .banner .gift{position:absolute; right:10px; top:50%; transform:translateY(-50%); font-size:64px; filter:drop-shadow(0 5px 5px rgba(56,34,14,.3));}
+  .statRow{display:flex; gap:12px; margin-bottom:12px;}
+  .statCard{
+    flex:1; background:linear-gradient(180deg,#5b3a1e,#432a12); border:3px solid var(--ink); border-radius:20px;
+    box-shadow:0 5px 0 rgba(20,12,4,.5); padding:13px 8px; text-align:center; color:#ffe9bd;
+  }
+  .statCard .sic{font-size:22px;}
+  .statCard .sv{font-size:23px; font-weight:900; color:#fff; margin:3px 0 2px; font-variant-numeric:tabular-nums;}
+  .statCard .sk{font-size:10.5px; font-weight:900; letter-spacing:1.1px; color:var(--yel2); text-transform:uppercase;}
+  .darkCard{
+    background:linear-gradient(180deg,#54371c,#3d2712); border:3px solid var(--ink); border-radius:20px;
+    box-shadow:0 5px 0 rgba(20,12,4,.5); padding:14px; color:#ffe9bd; margin-bottom:12px;
+  }
+  .darkCard .dtitle{font-size:12px; font-weight:900; letter-spacing:1.4px; color:var(--yel2); text-transform:uppercase; margin-bottom:9px;}
+  .linkBox{
+    border:2.5px dashed var(--yelD); border-radius:14px; padding:11px 12px;
+    font-size:13.5px; font-weight:700; color:#fff3cf; word-break:break-all; line-height:1.5;
+    background:rgba(0,0,0,.22); margin-bottom:12px;
+  }
+  .btnRow{display:flex; gap:10px;}
+  .btnRow .btn{flex:1;}
+  .claimCard{
+    display:flex; align-items:center; gap:12px;
+    background:linear-gradient(180deg,#54371c,#3d2712);
+    border:3.5px solid var(--yel); border-radius:20px; box-shadow:0 5px 0 rgba(20,12,4,.5), 0 0 18px rgba(255,201,60,.3);
+    padding:13px 14px; color:#ffe9bd; margin-bottom:12px;
+  }
+  .claimCard .cic{
+    width:48px; height:48px; flex:none; border-radius:14px; border:3px solid var(--ink);
+    background:linear-gradient(180deg,var(--yel2),var(--yelD));
+    display:flex; align-items:center; justify-content:center; font-size:23px;
+  }
+  .claimCard .cinfo{flex:1;}
+  .claimCard .ck{font-size:11px; font-weight:900; letter-spacing:1.3px; color:var(--yel2); text-transform:uppercase;}
+  .claimCard .cv{font-size:19px; font-weight:900; color:#fff; font-variant-numeric:tabular-nums;}
+  .histRow{display:flex; align-items:center; gap:10px; color:#ffe9bd; font-weight:800; font-size:15px;}
+  .histRow .hcount{
+    background:var(--yel); color:var(--ink); border:2.5px solid var(--ink); border-radius:50%;
+    min-width:27px; height:27px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; padding:0 4px;
+  }
+  .histRow .sp{flex:1;}
+  /* ---------- WALLET ---------- */
+  .walPills{display:flex; gap:10px; margin-bottom:14px;}
+  .walPill{
+    flex:1; display:flex; align-items:center; gap:9px; padding:8px 12px 8px 9px;
+    border:3px solid var(--ink); border-radius:99px; box-shadow:0 4px 0 rgba(20,12,4,.45);
+    background:linear-gradient(180deg,var(--yel2),var(--yel) 70%,var(--yelD)); min-width:0;
+  }
+  .walPill.blue{background:linear-gradient(180deg,#a8d8ff,#5eb2ff 70%,#3f96f2); color:#12325e;}
+  .walPill .pico{
+    flex:none; width:34px; height:34px; border-radius:50%; border:2.5px solid var(--ink);
+    background:radial-gradient(circle at 35% 30%, #fff3c4, var(--yelD));
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .walPill.blue .pico{background:radial-gradient(circle at 35% 30%, #ffffff, #bfe0ff);}
+  .walPill .plab{font-size:9.5px; font-weight:900; letter-spacing:1px; opacity:.7; text-transform:uppercase;}
+  .walPill .pval{font-size:16.5px; font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .walPill .plus{
+    margin-left:auto; flex:none; width:29px; height:29px; border-radius:50%; border:2.5px solid var(--ink);
+    background:#432a12; color:#fff; font-size:17px; font-weight:900; cursor:pointer; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .walCard{margin-bottom:14px;}
+  .walCard .wlab{font-size:15.5px; font-weight:800; margin-bottom:7px;}
+  .walCard .wbal{display:flex; align-items:center; gap:8px; font-size:21px; font-weight:900; font-variant-numeric:tabular-nums;}
+  .walCard .wbal .cur{font-size:14px; color:#a34d12;}
+  .walCard .minTag{
+    float:right; border:2px dashed #c98f3d; color:#a34d12; border-radius:10px;
+    font-size:12px; font-weight:800; padding:4px 9px; background:#fff3cf;
+  }
+  .walCard .btn{width:100%; margin-top:11px;}
+  .soonNote{text-align:center; font-size:12.5px; font-weight:800; color:#a34d12; margin-top:8px;}
+  .histItem{display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:2px solid rgba(74,44,20,.1);}
+  .histItem:last-child{border-bottom:none;}
+  .histItem .hic{font-size:19px;}
+  .histItem .htx{flex:1; font-size:13.5px; font-weight:700; line-height:1.35;}
+  .histItem .htm{font-size:11px; font-weight:700; opacity:.55; white-space:nowrap;}
+  .emptyNote{text-align:center; font-weight:700; opacity:.6; font-size:13.5px; padding:14px 0;}
+  /* ---------- overlays (store / capsules / spin / missions) ---------- */
+  .overlay{
+    position:fixed; inset:0; z-index:45; display:none; overflow-y:auto;
+    background:linear-gradient(180deg,#38665c,#26473f);
+    max-width:480px; margin:0 auto; padding:14px 12px 26px;
+  }
+  .overlay.show{display:block; animation:viewIn .25s ease both;}
+  .ovHead{display:flex; align-items:center; gap:10px; padding:10px 14px; margin-bottom:14px;}
+  .ovHead h2{margin:0; font-size:20px; font-weight:900; flex:1;}
+  .ovClose{
+    flex:none; width:42px; height:42px; border-radius:50%; border:3px solid var(--ink);
+    background:linear-gradient(180deg,#ff9d7a,#f2764f); color:#fff; font-size:17px; font-weight:900;
+    cursor:pointer; box-shadow:0 3px 0 var(--ink);
+  }
+  .ovClose:active{transform:translateY(2px); box-shadow:0 1px 0 var(--ink);}
+  .shopGrid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .shopCard{background:var(--cream); border:3px solid var(--ink); border-radius:20px; box-shadow:0 5px 0 rgba(20,12,4,.45); padding:12px; text-align:center;}
+  .shopCard .sic2{font-size:38px; line-height:1.1;}
+  .shopCard .snm2{font-weight:900; font-size:15.5px; margin-top:2px;}
+  .shopCard .slv{font-size:11px; font-weight:900; color:#a34d12;}
+  .shopCard .sds{font-size:12px; font-weight:700; opacity:.72; margin:5px 0 10px; line-height:1.4; min-height:34px;}
+  .shopCard .btn{width:100%; padding:9px 4px; font-size:14px;}
+  .capStage{text-align:center; padding:10px 0 4px;}
+  .capsule{width:120px; height:170px; margin:6px auto; position:relative;}
+  .capsule .half{position:absolute; left:0; width:120px; height:82px; border:3.5px solid var(--ink); transition:transform .45s cubic-bezier(.2,.9,.3,1.4), opacity .3s;}
+  .capsule .top{top:0; background:linear-gradient(180deg,#ff8f6b,#f2764f); border-radius:60px 60px 10px 10px;}
+  .capsule .bot{bottom:0; background:linear-gradient(180deg,#fff3cf,#ffd964); border-radius:10px 10px 60px 60px;}
+  .capsule .band{position:absolute; left:-4px; right:-4px; top:76px; height:18px; background:#fff; border:3.5px solid var(--ink); border-radius:8px; z-index:2;}
+  .capsule.opening .top{transform:translateY(-52px) rotate(-14deg);}
+  .capsule.opening .bot{transform:translateY(40px) rotate(8deg);}
+  .capPrize{font-size:21px; font-weight:900; color:#fff; min-height:30px; text-shadow:0 2px 0 rgba(20,12,4,.5); margin:8px 0 4px;}
+  .capSub{color:#ffe9bd; font-weight:700; font-size:13px; min-height:18px;}
+  .wheelWrap{position:relative; width:252px; height:252px; margin:8px auto 4px;}
+  .wheelPointer{
+    position:absolute; top:-8px; left:50%; transform:translateX(-50%); z-index:3;
+    width:0; height:0; border-left:14px solid transparent; border-right:14px solid transparent;
+    border-top:22px solid var(--red); filter:drop-shadow(0 2px 0 rgba(20,12,4,.5));
+  }
+  .wheel{
+    width:252px; height:252px; border-radius:50%; border:6px solid var(--ink);
+    box-shadow:0 8px 0 rgba(20,12,4,.45), inset 0 0 0 4px rgba(255,255,255,.5);
     position:relative;
   }
-  /* ---------- ambient mine scene ---------- */
-  body::before{
-    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:
-      radial-gradient(65% 42% at 50% 26%, rgba(245,168,50,.30), rgba(245,168,50,.07) 55%, transparent 72%),
-      radial-gradient(55% 38% at 88% 92%, rgba(45,212,191,.13), transparent 70%),
-      radial-gradient(50% 34% at 6% 88%, rgba(139,92,246,.13), transparent 70%),
-      radial-gradient(90% 30% at 50% 118%, rgba(240,168,50,.10), transparent 70%),
-      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px),
-      linear-gradient(180deg, #0c1224 0%, #080c18 46%, #05070e 100%);
-    background-size:100% 100%, 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px, 100% 100%;
-    animation:glowPulse 9s ease-in-out infinite alternate;
+  .wheel .seg{
+    position:absolute; left:50%; top:50%; width:0; height:0; z-index:2;
   }
-  @keyframes glowPulse{from{opacity:.86; transform:scale(1);} to{opacity:1; transform:scale(1.045);}}
-  body::after{
-    content:""; position:fixed; inset:0; z-index:1; pointer-events:none;
-    background:radial-gradient(115% 92% at 50% 42%, transparent 52%, rgba(0,0,0,.55) 100%);
+  .wheel .seg span{
+    position:absolute; left:-30px; top:-104px; width:60px; text-align:center;
+    font-size:12.5px; font-weight:900; color:var(--ink);
   }
-  #bgParticles{position:fixed; inset:0; z-index:0; pointer-events:none;}
-  /* ---------- HUD ---------- */
-  #hud{
-    position:relative; z-index:2;
-    padding:14px 16px 12px;
-    background:linear-gradient(180deg, rgba(13,18,34,.74), rgba(9,12,24,.55));
-    -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3);
-    border-bottom:1px solid var(--line);
-    box-shadow:0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+  .wheelHub{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:3;
+    width:64px; height:64px; border-radius:50%; border:4px solid var(--ink);
+    background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--yel));
+    display:flex; align-items:center; justify-content:center; font-size:29px;
   }
-  #hud .row1{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
-  #hud .brand{font-weight:900; letter-spacing:1px; font-size:15px;
-    background:linear-gradient(180deg,#fff3c4,#ffcf6b 55%,#f0a832);
-    -webkit-background-clip:text; background-clip:text; color:transparent;}
-  #hud .brand small{display:block; font-weight:700; letter-spacing:2.5px; font-size:9px; text-transform:uppercase;
-    background:none; -webkit-text-fill-color:var(--muted); color:var(--muted);}
-  #balWrap{text-align:right;}
-  #bal{font-size:30px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums;
-    background:linear-gradient(180deg,#fff6d8,#ffd977 45%,#f0a832);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    filter:drop-shadow(0 2px 10px rgba(240,168,50,.25));}
-  #bal small{font-size:13px; font-weight:800; -webkit-text-fill-color:var(--amber2); color:var(--amber2);}
-  #hpsLine{font-size:12px; color:var(--muted); margin-top:3px; text-align:right; font-variant-numeric:tabular-nums;}
-  #hpsLine b{color:var(--good);}
-  #hpsLine .boostTag{color:#c4b5fd; font-weight:800;}
-  .bar{height:12px; border-radius:99px; background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.08);
-    overflow:hidden; position:relative; box-shadow:inset 0 2px 5px rgba(0,0,0,.6);}
-  .bar > div{height:100%; border-radius:99px; transition:width .18s ease; position:relative;}
-  #blockFill::before, #boostFill::before{
-    content:""; position:absolute; inset:0; border-radius:inherit;
-    background:linear-gradient(115deg, transparent 0 38%, rgba(255,255,255,.28) 50%, transparent 62%);
-    background-size:220% 100%; animation:shineSweep 2.6s ease-in-out infinite;}
-  @keyframes shineSweep{0%{background-position:130% 0;} 55%,100%{background-position:-40% 0;}}
-  #blockFill::after, #boostFill::after{
-    content:""; position:absolute; right:0; top:0; bottom:0; width:16px; border-radius:99px;
-    background:radial-gradient(closest-side, rgba(255,255,255,.95), transparent); filter:blur(1px);}
-  /* ---------- main scroll area ---------- */
-  #main{flex:1; overflow-y:auto; padding:16px 12px 20px; -webkit-overflow-scrolling:touch; position:relative; z-index:2;}
-  .view{display:none;}
-  .view.active{display:block; animation:viewIn .3s cubic-bezier(.2,.7,.3,1) both;}
-  @keyframes viewIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
-  section{
-    background:linear-gradient(165deg, rgba(255,255,255,.065), rgba(255,255,255,.02) 55%, rgba(255,255,255,.035));
-    border:1px solid var(--line); border-radius:18px; padding:15px; margin-bottom:12px;
-    -webkit-backdrop-filter:blur(14px) saturate(1.25); backdrop-filter:blur(14px) saturate(1.25);
-    box-shadow:0 12px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.09);
-  }
-  section h2{margin:0 0 10px; font-size:16px; color:#ffe1a0; letter-spacing:.2px;}
-  section h2 .hint{font-size:11px; color:var(--muted); float:right; margin-top:4px; font-weight:600;}
-  p.note{color:var(--muted); font-size:13px; line-height:1.5; margin:6px 0;}
-  /* ---------- mine view ---------- */
-  .epochLine{text-align:center; font-size:11.5px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); margin:2px 0 9px;}
-  .epochLine b{color:var(--amber2);}
-  .blockBox{
-    background:linear-gradient(165deg, rgba(255,255,255,.065), rgba(255,255,255,.02) 55%, rgba(255,255,255,.035));
-    border:1px solid var(--line); border-radius:18px; padding:13px 15px; margin-bottom:12px;
-    -webkit-backdrop-filter:blur(14px) saturate(1.25); backdrop-filter:blur(14px) saturate(1.25);
-    box-shadow:0 12px 28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.09);
-  }
-  .blockBox .lab{display:flex; justify-content:space-between; font-size:10.5px; font-weight:700;
-    letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:6px;}
-  .blockBox .lab b{color:#fff; font-variant-numeric:tabular-nums;}
-  #blockFill{background:linear-gradient(90deg,#2563eb,var(--blue) 55%,#a5e3ff);
-    box-shadow:0 0 12px rgba(74,163,255,.5), inset 0 1px 0 rgba(255,255,255,.5); width:0%;}
-  .blockBox .bar::after{
-    content:"✨"; position:absolute; right:3px; top:50%; transform:translateY(-50%);
-    font-size:9px; z-index:2; text-shadow:0 0 6px #fff; pointer-events:none;}
-  /* ---------- living dig scene ---------- */
-  .digScene{
-    position:relative; overflow:hidden; text-align:center; padding:18px 15px 14px;
-  }
-  .digScene::before{
-    content:""; position:absolute; left:50%; top:38%; width:290px; height:290px;
-    transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;
-    background:radial-gradient(circle, rgba(245,168,50,.26), rgba(245,168,50,.07) 45%, transparent 68%);
-    animation:haloPulse 3.2s ease-in-out infinite;
-  }
-  @keyframes haloPulse{0%,100%{opacity:.7; transform:translate(-50%,-50%) scale(1);} 50%{opacity:1; transform:translate(-50%,-50%) scale(1.08);}}
-  .digRow{position:relative; z-index:1; display:flex; align-items:flex-end; justify-content:center; gap:6px; min-height:104px;}
-  .digger{position:relative; display:inline-block; line-height:1;}
-  .pupBody{display:inline-block; font-size:86px; line-height:1;
-    filter:drop-shadow(0 10px 12px rgba(0,0,0,.5));
-    animation:digBounce .9s ease-in-out infinite;}
-  @keyframes digBounce{
-    0%,100%{transform:translateY(0) rotate(-2deg);}
-    30%{transform:translateY(-8px) rotate(2deg);}
-    55%{transform:translateY(1px) rotate(-3.5deg);}
-    75%{transform:translateY(-3px) rotate(1deg);}
-  }
-  .pickArm{position:absolute; right:-20px; top:2px; font-size:37px; line-height:1;
-    transform-origin:20% 85%; filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));
-    animation:pickSwing .9s ease-in-out infinite;}
-  @keyframes pickSwing{
-    0%,100%{transform:rotate(-24deg);}
-    42%{transform:rotate(42deg);}
-    58%{transform:rotate(30deg);}
-    72%{transform:rotate(40deg);}
-  }
-  .digger.helper .pupBody{font-size:50px; animation-duration:1.05s;}
-  .digger.helper{margin-bottom:2px;}
-  .digGround{
-    position:relative; z-index:1; margin:2px auto 0; max-width:300px; height:26px;
-    border-radius:50%;
-    background:radial-gradient(50% 100% at 50% 0%, rgba(146,96,36,.55), rgba(74,48,16,.35) 55%, transparent 78%);
-    display:flex; justify-content:space-around; align-items:flex-start; padding:0 34px;
-  }
-  .digGround .rock{font-size:16px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));}
-  .digGround .rock.r2{font-size:13px; margin-top:5px;}
-  .digGround .rock.r3{font-size:14px; margin-top:2px;}
-  .digStatus{position:relative; z-index:1; margin-top:10px; font-size:15px; font-weight:800; color:#ffe1a0; letter-spacing:.2px;}
-  .digStatus.boosting{color:#c4b5fd; text-shadow:0 0 12px rgba(139,92,246,.65);}
-  .digRate{position:relative; z-index:1; margin-top:3px; font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums;}
-  .digRate b{color:var(--good); font-size:14px;}
-  .digSpark{
-    position:absolute; z-index:2; pointer-events:none; font-weight:900;
-    color:#ffd977; text-shadow:0 0 8px rgba(240,168,50,.85), 0 1px 3px rgba(0,0,0,.6);
-    animation:riseFade 1.45s ease-out forwards;
-  }
-  @keyframes riseFade{
-    0%{opacity:0; transform:translate(0,6px) scale(.7);}
-    18%{opacity:1;}
-    100%{opacity:0; transform:translate(var(--dx,0px),-96px) scale(1.12);}
-  }
-  .floater{
-    position:absolute; font-weight:900; pointer-events:none; z-index:6;
-    background:linear-gradient(180deg,#fff6d8,#ffd977 55%,#f0a832);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-    filter:drop-shadow(0 2px 5px rgba(0,0,0,.65)) drop-shadow(0 0 8px rgba(240,168,50,.35));
-    animation:floatUp .95s cubic-bezier(.17,.67,.35,1) forwards;
-  }
-  @keyframes floatUp{
-    0%{opacity:0; transform:translate(0,8px) scale(.8);}
-    14%{opacity:1;}
-    55%{transform:translate(calc(var(--dx,0px)*.45),-48px) scale(1.06);}
-    100%{opacity:0; transform:translate(var(--dx,0px),-92px) scale(1.14);}
-  }
-  .shock{
-    position:absolute; width:24px; height:24px; margin:-12px 0 0 -12px; border-radius:50%;
-    border:2px solid rgba(255,220,130,.85); pointer-events:none; z-index:4;
-    box-shadow:0 0 14px rgba(240,168,50,.5), inset 0 0 10px rgba(240,168,50,.4);
-    animation:shockOut .55s ease-out forwards;
-  }
-  @keyframes shockOut{from{transform:scale(.6); opacity:.95;} to{transform:scale(7.5); opacity:0;}}
-  /* ---------- boost ---------- */
-  .boostWrap{text-align:center;}
-  #boostBtn{position:relative;}
-  #boostBtn.boosting{
-    background:linear-gradient(180deg,#c4b5fd 0%,var(--violet) 55%,#6d28d9 100%);
-    border-color:rgba(221,214,254,.85); color:#1d1038;
-    box-shadow:0 6px 22px rgba(139,92,246,.5), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 5px rgba(46,16,101,.4);
-    animation:boostPulse 1s ease-in-out infinite;
-  }
-  @keyframes boostPulse{0%,100%{filter:brightness(1);} 50%{filter:brightness(1.18);}}
-  .boostBar{margin-top:11px; height:9px;}
-  #boostFill{background:linear-gradient(90deg,#6d28d9,var(--violet) 55%,#ddd6fe);
-    box-shadow:0 0 10px rgba(139,92,246,.55), inset 0 1px 0 rgba(255,255,255,.5); width:0%;}
-  .boostState{margin-top:7px; font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.4px; font-variant-numeric:tabular-nums;}
-  .boostState b{color:#c4b5fd;}
-  .statGrid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
-  .stat{
-    background:linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
-    border:1px solid rgba(255,255,255,.07); border-radius:14px; padding:10px 6px; text-align:center;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
-  }
-  .stat .v{font-size:16px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums;}
-  .stat .k{font-size:9.5px; color:var(--muted); text-transform:uppercase; letter-spacing:1.2px; margin-top:3px; font-weight:700;}
-  /* ---------- buttons & shop ---------- */
-  .btn{
-    display:inline-block; border:1px solid rgba(255,233,168,.7);
-    background:linear-gradient(180deg,#ffd977 0%,var(--amber) 55%,#dd8f18 100%);
-    color:#3a2403; font-weight:800; font-size:14px; padding:10px 16px; border-radius:12px; cursor:pointer;
-    box-shadow:0 6px 16px rgba(240,168,50,.28), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 5px rgba(120,64,0,.35);
-    transition:transform .06s ease, box-shadow .15s ease, filter .15s ease, opacity .15s ease;
-  }
-  .btn:active{transform:scale(.965);}
-  .btn:disabled{opacity:.42; cursor:not-allowed; filter:grayscale(.55) brightness(.8); box-shadow:none;}
-  .btn.big{width:100%; padding:13px; font-size:15px;}
-  .shopItem{display:flex; gap:11px; align-items:center; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.06);}
-  .shopItem:last-child{border-bottom:none; padding-bottom:2px;}
-  .shopItem .ico{
-    font-size:27px; width:48px; height:48px; flex:none; display:flex; align-items:center; justify-content:center;
-    border-radius:14px;
-    background:linear-gradient(150deg, rgba(240,168,50,.28), rgba(240,168,50,.08));
-    border:1px solid rgba(240,168,50,.30);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.15), 0 4px 10px rgba(0,0,0,.3);
-  }
-  #shopRigs .ico{
-    background:linear-gradient(150deg, rgba(45,212,191,.25), rgba(74,163,255,.08));
-    border-color:rgba(45,212,191,.30);
-  }
-  .shopItem .info{flex:1; min-width:0;}
-  .shopItem .nm{font-weight:800; font-size:14px;}
-  .shopItem .nm .lvl{color:var(--amber2); font-size:11px; font-weight:800;
-    background:rgba(240,168,50,.14); border:1px solid rgba(240,168,50,.25);
-    padding:1px 7px; border-radius:99px; margin-left:4px; white-space:nowrap;}
-  .shopItem .ds{font-size:12px; color:var(--muted); margin-top:3px; line-height:1.4;}
-  .shopItem .ds b{color:#ffe1a0;}
-  .shopItem .buy{flex:none; min-width:86px; text-align:center; padding:9px 8px; font-size:13px;}
-  .shopItem .buy small{display:block; font-size:10px; font-weight:700; opacity:.75;}
-  /* ---------- tasks ---------- */
-  .task{display:flex; gap:10px; align-items:center; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.06);}
-  .task:last-child{border-bottom:none;}
-  .task .info{flex:1;}
-  .task .nm{font-weight:700; font-size:14px;}
-  .task .pr{font-size:12px; color:var(--muted); margin-top:3px; font-variant-numeric:tabular-nums;}
-  .task .rw{color:var(--amber2); font-weight:800; font-size:12px;}
-  .task .claim{flex:none; min-width:78px; text-align:center;}
-  .doneTag{color:var(--good); font-weight:800; font-size:13px; flex:none; min-width:78px; text-align:center;}
-  /* ---------- leaderboard ---------- */
-  .lbRow{display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px; font-size:14px;}
-  .lbRow:nth-child(odd){background:rgba(255,255,255,.035);}
-  .lbRow .rk{width:30px; text-align:center; font-weight:900; color:var(--muted); flex:none;}
-  #lbList .lbRow:nth-child(1) .rk{font-size:0;}
-  #lbList .lbRow:nth-child(1) .rk::before{content:"🥇"; font-size:17px;}
-  #lbList .lbRow:nth-child(2) .rk{font-size:0;}
-  #lbList .lbRow:nth-child(2) .rk::before{content:"🥈"; font-size:17px;}
-  #lbList .lbRow:nth-child(3) .rk{font-size:0;}
-  #lbList .lbRow:nth-child(3) .rk::before{content:"🥉"; font-size:17px;}
-  #lbList .lbRow:nth-child(1){background:linear-gradient(90deg, rgba(240,168,50,.13), transparent 75%);}
-  #lbList .lbRow:nth-child(2){background:linear-gradient(90deg, rgba(200,210,225,.09), transparent 75%);}
-  #lbList .lbRow:nth-child(3){background:linear-gradient(90deg, rgba(205,127,50,.10), transparent 75%);}
-  .lbRow .who{flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .lbRow .amt{font-weight:800; color:var(--amber2); font-variant-numeric:tabular-nums;}
-  .lbRow.me{
-    background:linear-gradient(90deg, rgba(240,168,50,.28), rgba(240,168,50,.07));
-    border:1px solid rgba(255,207,107,.65);
-    box-shadow:0 0 18px rgba(240,168,50,.22), inset 0 1px 0 rgba(255,255,255,.15);
-  }
-  .lbRow.me .who{color:#fff;}
-  /* ---------- referral / wallet ---------- */
-  .refBox{display:flex; gap:8px; margin-top:8px;}
-  .refBox input{
-    flex:1; min-width:0; background:rgba(0,0,0,.4); border:1px solid var(--line); border-radius:12px;
-    color:var(--amber2); padding:11px; font-size:12px;
-    box-shadow:inset 0 2px 6px rgba(0,0,0,.5);
-  }
-  .center{text-align:center;}
-  .bigIco{font-size:52px; margin:8px 0; filter:drop-shadow(0 6px 14px rgba(240,168,50,.35));}
+  .mission{display:flex; gap:11px; align-items:center; padding:11px 0; border-bottom:2px solid rgba(74,44,20,.1);}
+  .mission:last-child{border-bottom:none;}
+  .mission .mic{font-size:25px; flex:none;}
+  .mission .minfo{flex:1; min-width:0;}
+  .mission .mnm{font-weight:900; font-size:14.5px;}
+  .mission .mds{font-size:12px; font-weight:700; opacity:.68; margin-top:2px; line-height:1.4;}
+  .mission .mrw{font-size:12px; font-weight:900; color:#a34d12;}
+  .mission .btn{flex:none; min-width:76px; padding:9px 8px; font-size:13.5px;}
+  .doneTag{color:#3e8e2f; font-weight:900; font-size:14px; flex:none; min-width:76px; text-align:center;}
+  .dailyCard{margin-bottom:14px; text-align:center;}
   /* ---------- bottom nav ---------- */
   #nav{
-    position:relative; z-index:2; display:flex;
-    background:linear-gradient(180deg, rgba(13,18,34,.66), rgba(8,11,22,.85));
-    -webkit-backdrop-filter:blur(18px) saturate(1.3); backdrop-filter:blur(18px) saturate(1.3);
-    border-top:1px solid var(--line);
-    box-shadow:0 -10px 30px rgba(0,0,0,.35);
-    padding:7px 4px calc(7px + env(safe-area-inset-bottom));
+    position:relative; z-index:5; display:flex;
+    background:linear-gradient(180deg,#54381c,#38220e);
+    border-top:3px solid #241304;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+    box-shadow:0 -6px 18px rgba(20,12,4,.35);
   }
   #nav button{
-    flex:1; background:none; border:none; color:var(--muted); cursor:pointer; position:relative;
-    font-size:10px; font-weight:700; padding:6px 0 4px; border-radius:13px; letter-spacing:.3px;
-    transition:background .18s ease, color .18s ease, box-shadow .18s ease;
+    flex:1; background:none; border:none; cursor:pointer; font-family:inherit;
+    color:#e8d9bd; font-size:11.5px; font-weight:900; letter-spacing:.6px;
+    display:flex; flex-direction:column; align-items:center; gap:3px; padding:2px 0;
   }
-  #nav button .ni{display:block; font-size:21px; margin-bottom:2px;}
-  #nav button.active{
-    color:#ffd977;
-    background:linear-gradient(180deg, rgba(245,184,61,.24), rgba(245,184,61,.08));
-    box-shadow:inset 0 0 0 1px rgba(255,207,107,.4), 0 0 16px rgba(240,168,50,.18);
-  }
-  #nav button.active .ni{filter:drop-shadow(0 0 7px rgba(255,205,90,.95));}
-  #nav button.active::after{
-    content:""; position:absolute; top:3px; left:50%; transform:translateX(-50%);
-    width:16px; height:3px; border-radius:99px;
-    background:linear-gradient(90deg,#ffd977,var(--amber)); box-shadow:0 0 8px rgba(240,168,50,.8);
-  }
-  /* ---------- modal / toast ---------- */
-  #modalWrap{
-    position:fixed; inset:0; background:rgba(3,5,10,.66); display:none; z-index:50;
-    align-items:center; justify-content:center; padding:20px;
-    -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px);
-  }
-  #modalWrap.show{display:flex;}
-  #modal{
-    background:linear-gradient(165deg, rgba(42,35,19,.92), rgba(16,14,10,.94));
-    border:1px solid rgba(255,207,107,.55); border-radius:20px; padding:22px 18px;
-    max-width:340px; width:100%; text-align:center;
-    box-shadow:0 24px 60px rgba(0,0,0,.65), 0 0 34px rgba(240,168,50,.22), inset 0 1px 0 rgba(255,255,255,.14);
-    animation:viewIn .3s cubic-bezier(.2,.7,.3,1) both;
-  }
-  #modal h3{margin:0 0 8px; color:var(--amber2); font-size:19px;}
-  #modal .amt{font-size:30px; font-weight:900; margin:8px 0; font-variant-numeric:tabular-nums;
-    background:linear-gradient(180deg,#fff6d8,#ffd977 45%,#f0a832);
-    -webkit-background-clip:text; background-clip:text; color:transparent;}
+  #nav button .ni{font-size:23px; line-height:1.15; display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%;}
+  #nav button.active{color:var(--orange);}
+  #nav button.active .ni{background:radial-gradient(circle at 35% 30%, #ffe9a8, var(--yel)); border:3px solid var(--ink); box-shadow:0 3px 0 var(--ink);}
+  /* ---------- toast ---------- */
   #toast{
-    position:fixed; left:50%; bottom:92px; transform:translateX(-50%) translateY(20px);
-    background:rgba(22,18,10,.85); border:1px solid rgba(255,207,107,.55); color:#ffe1a0; font-weight:700; font-size:13px;
-    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-    box-shadow:0 10px 26px rgba(0,0,0,.5), 0 0 16px rgba(240,168,50,.15);
-    padding:10px 16px; border-radius:99px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:60;
+    position:fixed; left:50%; bottom:104px; transform:translateX(-50%) translateY(18px);
+    background:#432a12; border:3px solid var(--yel); color:#ffe9bd; font-weight:800; font-size:13.5px;
+    box-shadow:0 10px 24px rgba(20,12,4,.5);
+    padding:10px 17px; border-radius:99px; opacity:0; pointer-events:none; transition:all .25s ease; z-index:70;
     max-width:88%; text-align:center;
   }
   #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
-  footer{color:var(--muted); font-size:11px; text-align:center; line-height:1.6; padding:4px 10px 0;}
-  footer button{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:11px;cursor:pointer;}
+  footer{color:#ffe9bd; opacity:.75; font-size:11px; text-align:center; line-height:1.6; padding:14px 10px 0; font-weight:700;}
+  footer button{background:none;border:none;color:#ffe9bd;text-decoration:underline;font-size:11px;cursor:pointer;font-weight:700;}
   @media (prefers-reduced-motion: reduce){
-    body::before, .digScene::before, .pupBody, .pickArm, #boostBtn.boosting,
-    #blockFill::before, #boostFill::before{animation:none !important;}
+    .cloud, .pupHome svg{animation:none !important;}
   }
 </style>
 </head>
 <body>
-<canvas id="bgParticles"></canvas>
-
-<div id="hud">
-  <div class="row1">
-    <div class="brand">🐶 HASHPUP<small>Every hash counts</small></div>
-    <div id="balWrap">
-      <div id="bal">0 <small>$HPUP</small></div>
-      <div id="hpsLine">⚡ <b>0</b> hashes/s</div>
-    </div>
-  </div>
-</div>
 
 <div id="main">
 
-  <!-- ============ MINE ============ -->
-  <div class="view active" id="view-mine">
-    <div class="epochLine">Epoch <b id="epochNum">1</b> · Block <b id="blockNumTop">#1</b></div>
-    <section class="digScene" id="digScene">
-      <div class="digRow">
-        <div class="digger helper" id="pupHelperL" hidden><span class="pupBody" style="animation-delay:-.45s;">🐕</span></div>
-        <div class="digger"><span class="pupBody">🐶</span><span class="pickArm">⛏️</span></div>
-        <div class="digger helper" id="pupHelperR" hidden><span class="pupBody" style="animation-delay:-.7s;">🐩</span></div>
+  <!-- ============ HOME ============ -->
+  <div class="view active" id="view-home">
+    <div class="homeWrap">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <svg class="pines" viewBox="0 0 480 120" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="#6fa8bc">
+          <polygon points="20,120 55,30 90,120"/><polygon points="80,120 120,10 160,120"/>
+          <polygon points="300,120 335,35 370,120"/><polygon points="380,120 420,15 460,120"/>
+        </g>
+        <g fill="#598ea3">
+          <polygon points="150,120 180,45 210,120"/><polygon points="230,120 262,28 294,120"/>
+          <polygon points="-10,120 18,55 46,120"/><polygon points="440,120 468,50 496,120"/>
+        </g>
+      </svg>
+
+      <div class="headerCard yellowCard">
+        <div class="who">
+          <div class="nm" id="playerLine">#1 PUPPY</div>
+          <div class="id">ID: <span id="playerId">0000000000</span></div>
+        </div>
+        <button class="pawBtn" id="pawBtn" aria-label="Profile">🐾</button>
       </div>
-      <div class="digGround"><span class="rock">🪨</span><span class="rock r2">💎</span><span class="rock r3">🪨</span></div>
-      <div class="digStatus" id="digStatus">⛏️ Pup digging…</div>
-      <div class="digRate"><b id="digRate">2</b> hashes/sec · digging on its own, around the clock</div>
-    </section>
-    <div class="blockBox">
-      <div class="lab"><span>⛏️ Mining block <b id="blockNum">#1</b></span><b id="blockTxt">0 / 5,000</b></div>
-      <div class="bar"><div id="blockFill"></div></div>
-      <div class="lab" style="margin:6px 0 0;"><span>Block reward — paid automatically</span><b id="blockRewardTxt" style="color:var(--amber2);">+250 $HPUP</b></div>
+
+      <div class="pillRow">
+        <div class="pill">
+          <div class="pico">🪙</div>
+          <div><div class="plab">$HPUP</div><div class="pval" id="balPill">0.00</div></div>
+        </div>
+        <div class="pill creamPill">
+          <div class="pico">🦴</div>
+          <div><div class="plab">Reward</div><div class="pval" id="rewardPill">+10 / 2H</div></div>
+        </div>
+      </div>
+
+      <div class="scene">
+        <div class="house"><div class="wall"></div><div class="roof"></div><div class="door"></div></div>
+
+        <div class="meterWrap">
+          <div class="meterLab">LEVEL <span id="lvlNow">1</span><small id="lvlNowDepth">0m</small></div>
+          <div class="meterBody">
+            <div class="meterTrack"><div class="meterFill" id="meterFill"></div></div>
+            <div class="meterChip" id="meterChip" style="bottom:0%;">
+              <div class="d1" id="depthNow">0.0m</div>
+              <div class="d2" id="rateNow">5.0/h</div>
+            </div>
+          </div>
+          <div class="meterLab">LEVEL <span id="lvlNext">2</span><small id="lvlNextDepth">1m</small></div>
+        </div>
+
+        <div class="sideCol">
+          <button class="sideBtn" data-overlay="store"><span class="si">🏪</span>Store</button>
+          <button class="sideBtn" data-overlay="capsules"><span class="si">💊</span>Capsules</button>
+          <button class="sideBtn" data-overlay="spin"><span class="si">🎡</span>Spin</button>
+          <button class="sideBtn" data-overlay="missions"><span class="si">📜</span>Missions</button>
+        </div>
+
+        <div class="mound"></div>
+        <div class="pupHome idle" id="pupHome"></div>
+      </div>
+
+      <div class="statusPill" id="statusPill"><span class="bolt">⚡</span><span id="statusTxt">Ready to Mine</span></div>
+      <div class="homeAction"><button class="btn big" id="mainBtn">⛏️ Start Mining</button></div>
+      <div class="homeNote">Dig for 2 hours — depth keeps growing even while you're away.</div>
     </div>
-    <section class="boostWrap">
-      <h2>⚡ Overclock</h2>
-      <p class="note">One press, not a tap-fest: double the whole kennel's hashrate for 30 seconds, then it needs 5 minutes to cool down.</p>
-      <button class="btn big" id="boostBtn">⚡ Overclock — 2× hashrate for 30s</button>
-      <div class="bar boostBar"><div id="boostFill"></div></div>
-      <div class="boostState" id="boostState">Ready when you are</div>
-    </section>
-    <section>
-      <h2>📊 Your Kennel Stats</h2>
-      <div class="statGrid">
-        <div class="stat"><div class="v" id="stTotal">0</div><div class="k">Total mined</div></div>
-        <div class="stat"><div class="v" id="stBlocks">0</div><div class="k">Blocks</div></div>
-        <div class="stat"><div class="v" id="stRate">0/s</div><div class="k">Hashrate</div></div>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <div class="view teal" id="view-hero">
+    <div class="heroHead yellowCard">
+      <div class="cartIco">🛒</div>
+      <h2>SKINS</h2>
+      <div class="gemPill">💎 <span id="gemPillHero">0</span></div>
+    </div>
+    <div class="subTabs">
+      <button id="tabSkins" class="active">🐶 Skins</button>
+      <button id="tabPackages">💎 Packages</button>
+    </div>
+    <div id="skinsPane">
+      <div class="skinGrid" id="skinGrid"></div>
+    </div>
+    <div id="packagesPane" style="display:none;">
+      <div class="card pkgCard"><div class="pic">👝</div><div class="pinfo"><div class="pnm">Pouch of Gems</div><div class="pds">💎 10 gems — a little sparkle</div></div><button class="btn small" disabled>Coming soon</button></div>
+      <div class="card pkgCard"><div class="pic">👜</div><div class="pinfo"><div class="pnm">Bag of Gems</div><div class="pds">💎 55 gems — for serious pups</div></div><button class="btn small" disabled>Coming soon</button></div>
+      <div class="card pkgCard"><div class="pic">🧰</div><div class="pinfo"><div class="pnm">Chest of Gems</div><div class="pds">💎 120 gems — the whole treasure</div></div><button class="btn small" disabled>Coming soon</button></div>
+      <p class="emptyNote" style="color:#ffe9bd; opacity:.85;">Gem packages arrive with the full launch — no real payments in this build.</p>
+    </div>
+  </div>
+
+  <!-- ============ FRIENDS ============ -->
+  <div class="view teal" id="view-friends">
+    <div class="banner yellowCard">
+      <span class="tag">🐾 HASH SQUAD</span>
+      <h2>Invite &amp; Earn!</h2>
+      <p>If someone joins through your link and starts mining, you receive <b>+1,000 $HPUP</b> bonus!</p>
+      <div class="gift">🎁</div>
+    </div>
+    <div class="statRow">
+      <div class="statCard"><div class="sic">👥</div><div class="sv" id="friendsCount">0</div><div class="sk">Active Friends</div></div>
+      <div class="statCard"><div class="sic">🪙</div><div class="sv">+1,000</div><div class="sk">$HPUP / Friend</div></div>
+    </div>
+    <div class="darkCard">
+      <div class="dtitle">🔗 Your Invite Link</div>
+      <div class="linkBox" id="inviteLink">https://t.me/HashPupBot/app?startapp=0</div>
+      <div class="btnRow">
+        <button class="btn" id="shareBtn">✈️ Share Link</button>
+        <button class="btn brown" id="copyBtn">📋 Copy</button>
       </div>
-    </section>
-    <section>
-      <h2>🎁 Daily Bonus <span class="hint">resets every day</span></h2>
-      <p class="note">Come back every day and grab a free stack of $HPUP for the kennel.</p>
-      <button class="btn big" id="dailyBtn">Claim +500 $HPUP</button>
-    </section>
-  </div>
-
-  <!-- ============ UPGRADES ============ -->
-  <div class="view" id="view-upgrades">
-    <section>
-      <h2>🛠️ Pup Upgrades</h2>
-      <p class="note">Every upgrade makes the kennel dig faster — automatically, around the clock. No tapping, ever.</p>
-      <div id="shopCore"></div>
-    </section>
-    <section>
-      <h2>🖥️ Auto-Mining Rigs</h2>
-      <p class="note">Rigs dig on their own, hash by hash — even while you're away (offline earnings capped at 4 hours).</p>
-      <div id="shopRigs"></div>
-    </section>
-  </div>
-
-  <!-- ============ TASKS ============ -->
-  <div class="view" id="view-tasks">
-    <section>
-      <h2>📋 Kennel Tasks</h2>
-      <div id="taskList"></div>
-    </section>
-  </div>
-
-  <!-- ============ INVITE ============ -->
-  <div class="view" id="view-invite">
-    <section>
-      <h2>🎁 Invite the Pack</h2>
-      <p class="note">Share your personal link. When the HashPup bot goes live, every pup who joins through your link is counted as your referral — referral rewards unlock at launch.</p>
-      <div class="refBox">
-        <input id="refLink" readonly value="">
-        <button class="btn" id="copyRefBtn">Copy</button>
-      </div>
-      <p class="note" style="margin-top:10px;">Referrals are tracked and counted when the bot launches — this demo build keeps your link ready to share.</p>
-    </section>
-  </div>
-
-  <!-- ============ RANK ============ -->
-  <div class="view" id="view-rank">
-    <section>
-      <h2>🏆 Top Miners <span class="hint">demo board</span></h2>
-      <div id="lbList"></div>
-      <p class="note">Demo leaderboard — the pack shown here is fictional; your row is live and climbs with your total mined.</p>
-    </section>
+    </div>
+    <div class="claimCard">
+      <div class="cic">🎁</div>
+      <div class="cinfo"><div class="ck">Claimable Reward</div><div class="cv">+<span id="claimableAmt">0.00</span> $HPUP</div></div>
+      <button class="btn" id="claimBtn" disabled>⚡ CLAIM</button>
+    </div>
+    <div class="darkCard">
+      <div class="histRow"><span>🕐</span><span>Referral History</span><span class="hcount" id="refHistCount">0</span><span class="sp"></span><button class="btn small brown" id="refHistToggle">👁 Show</button></div>
+      <div id="refHistBody" style="display:none; margin-top:10px; font-size:13.5px; font-weight:700; color:#ffe9bd;">No referrals yet — share your link and your first pup pal could be digging beside you soon.</div>
+    </div>
   </div>
 
   <!-- ============ WALLET ============ -->
-  <div class="view" id="view-wallet">
-    <section class="center">
-      <div class="bigIco">👛</div>
-      <h2 style="float:none;">TON Wallet</h2>
-      <p class="note">$HPUP currently lives inside the game as your mining balance. On-chain wallet connection arrives with the full launch.</p>
-      <button class="btn big" disabled>Connect TON Wallet — Coming Soon</button>
-      <p class="note" style="margin-top:12px;">HashPup will <b>never</b> ask for your seed phrase or a payment to play. Anyone who does is not us.</p>
-    </section>
+  <div class="view teal" id="view-wallet">
+    <div class="walPills">
+      <div class="walPill">
+        <div class="pico">🪙</div>
+        <div><div class="plab">Gold ($HPUP)</div><div class="pval" id="walBal">0.00</div></div>
+        <button class="plus" data-soon="1">+</button>
+      </div>
+      <div class="walPill blue">
+        <div class="pico">💎</div>
+        <div><div class="plab">Gems</div><div class="pval" id="walGems">0</div></div>
+        <button class="plus" data-soon="1">+</button>
+      </div>
+    </div>
+    <div class="subTabs">
+      <button data-wtab="withdrawal" class="active">WITHDRAWAL</button>
+      <button data-wtab="deposit">DEPOSIT</button>
+      <button data-wtab="history">HISTORY</button>
+    </div>
+    <div id="wtab-withdrawal">
+      <div class="card walCard">
+        <span class="minTag">Min: 10,000</span>
+        <div class="wlab">$HPUP Balance:</div>
+        <div class="wbal">🪙 <span id="wdBal">0.00</span> <span class="cur">$HPUP</span></div>
+        <button class="btn" disabled>⬆ WITHDRAW $HPUP</button>
+        <div class="soonNote">Withdrawals open at full launch — coming soon.</div>
+      </div>
+      <div class="card walCard">
+        <span class="minTag">Min: 1,000</span>
+        <div class="wlab">💎 Gems Balance:</div>
+        <div class="wbal">💎 <span id="wdGems">0</span> <span class="cur">Gems</span></div>
+        <button class="btn" disabled>⬆ WITHDRAW GEMS</button>
+        <div class="soonNote">Withdrawals open at full launch — coming soon.</div>
+      </div>
+    </div>
+    <div id="wtab-deposit" style="display:none;">
+      <div class="card walCard" style="text-align:center;">
+        <div style="font-size:44px;">🏦</div>
+        <div class="wlab" style="margin-top:6px;">Deposits — Coming Soon</div>
+        <p style="font-weight:700; opacity:.7; font-size:13.5px; line-height:1.5; margin:4px 0;">Deposits arrive with the full launch. HashPup will never ask for your seed phrase or a payment to play.</p>
+      </div>
+    </div>
+    <div id="wtab-history" style="display:none;">
+      <div class="card walCard">
+        <div class="wlab">Recent Activity</div>
+        <div id="historyList"></div>
+      </div>
+    </div>
     <footer>
-      HashPup is a demo mini-app. $HPUP is an in-game balance only — not a token, no monetary value promised.<br>
+      HashPup is a mini-app game. $HPUP is an in-game balance only — not a token, no monetary value promised.<br>
       <button id="resetBtn">Reset save</button>
     </footer>
   </div>
 
 </div>
 
-<div id="nav">
-  <button data-view="mine" class="active"><span class="ni">⛏️</span>Mine</button>
-  <button data-view="upgrades"><span class="ni">🛠️</span>Upgrades</button>
-  <button data-view="tasks"><span class="ni">📋</span>Tasks</button>
-  <button data-view="invite"><span class="ni">🎁</span>Invite</button>
-  <button data-view="rank"><span class="ni">🏆</span>Rank</button>
-  <button data-view="wallet"><span class="ni">👛</span>Wallet</button>
+<!-- ============ STORE overlay ============ -->
+<div class="overlay" id="ov-store">
+  <div class="ovHead yellowCard"><span style="font-size:22px;">🏪</span><h2>STORE</h2><div class="gemPill">🪙 <span id="balStore">0</span></div><button class="ovClose" data-close="1">✕</button></div>
+  <div class="shopGrid" id="shopGrid"></div>
+  <p class="emptyNote" style="color:#ffe9bd; opacity:.85;">Upgrades are permanent — every level makes your pup dig faster or earn more per session.</p>
 </div>
 
-<div id="modalWrap">
-  <div id="modal">
-    <h3 id="modalTitle">Welcome back! 🐾</h3>
-    <p class="note" id="modalText">Your pup kept digging while you were away:</p>
-    <div class="amt" id="modalAmt">+0 $HPUP</div>
-    <button class="btn big" id="modalBtn">Claim</button>
+<!-- ============ CAPSULES overlay ============ -->
+<div class="overlay" id="ov-capsules">
+  <div class="ovHead yellowCard"><span style="font-size:22px;">💊</span><h2>CAPSULES</h2><div class="gemPill">🪙 <span id="balCaps">0</span></div><button class="ovClose" data-close="1">✕</button></div>
+  <div class="capStage">
+    <div class="capsule" id="capsuleArt"><div class="half top"></div><div class="half bot"></div><div class="band"></div></div>
+    <div class="capPrize" id="capPrize">What's inside?</div>
+    <div class="capSub" id="capSub">Gems, $HPUP — maybe even a brand-new skin.</div>
+    <button class="btn big" id="capBtn" style="max-width:320px; margin:16px auto 0;">Open Capsule — 50 $HPUP</button>
   </div>
+</div>
+
+<!-- ============ SPIN overlay ============ -->
+<div class="overlay" id="ov-spin">
+  <div class="ovHead yellowCard"><span style="font-size:22px;">🎡</span><h2>LUCKY SPIN</h2><div class="gemPill">🪙 <span id="balSpin">0</span></div><button class="ovClose" data-close="1">✕</button></div>
+  <div class="wheelWrap">
+    <div class="wheelPointer"></div>
+    <div class="wheel" id="wheel"></div>
+    <div class="wheelHub">🐶</div>
+  </div>
+  <div class="capPrize" id="spinPrize" style="text-align:center;">One free spin every day!</div>
+  <div style="text-align:center;"><button class="btn big" id="spinBtn" style="max-width:320px;">🎡 Spin FREE</button></div>
+  <div class="capSub" id="spinSub" style="text-align:center; margin-top:8px;">Extra spins cost 30 $HPUP each.</div>
+</div>
+
+<!-- ============ MISSIONS overlay ============ -->
+<div class="overlay" id="ov-missions">
+  <div class="ovHead yellowCard"><span style="font-size:22px;">📜</span><h2>MISSIONS</h2><button class="ovClose" data-close="1">✕</button></div>
+  <div class="card dailyCard">
+    <div style="font-size:34px;">🎁</div>
+    <div style="font-weight:900; font-size:17px; margin:4px 0;">Daily Bonus</div>
+    <p style="font-weight:700; opacity:.7; font-size:13px; margin:0 0 10px;">A free stack of $HPUP, every single day.</p>
+    <button class="btn" id="dailyBtn">Claim +100 $HPUP</button>
+  </div>
+  <div class="card"><div id="missionList"></div></div>
+</div>
+
+<div id="nav">
+  <button data-view="home" class="active"><span class="ni">⛏️</span>HOME</button>
+  <button data-view="hero"><span class="ni">🐶</span>HERO</button>
+  <button data-view="friends"><span class="ni">👥</span>FRIENDS</button>
+  <button data-view="wallet"><span class="ni">💰</span>WALLET</button>
 </div>
 
 <div id="toast"></div>
@@ -479,76 +620,141 @@
 <script>
 (function(){
 "use strict";
-/* ================= HASHPUP — original AUTO hash-mining mini-app =================
-   The kennel digs by itself: no tapping, no energy. You upgrade, boost and collect. */
+/* ================= HASHPUP v4 — cartoon session-mining pup =================
+   Start a 2h dig session; depth accrues on its own (even while away).
+   Finish the session to claim the $HPUP reward. Spend on store upgrades,
+   capsules, spins and gem skins. */
 var SAVE_KEY = "hashpup_save_v1";
-var BLOCK_SIZE = 5000;          /* hashes per block */
-var BLOCKS_PER_EPOCH = 10;
-var OFFLINE_CAP_SEC = 4 * 3600; /* 4 hours */
-var DAILY_BONUS = 500;
-var BASE_DIG = 2;               /* the pup's own hashes/sec before upgrades & rigs */
-var BOOST_MS = 30 * 1000;       /* overclock duration */
-var BOOST_CD_MS = 5 * 60 * 1000;/* overclock cooldown */
-var BOOST_MULT = 2;
+var SESSION_MS = 2 * 3600 * 1000;      /* one mining session = 2 hours */
+var BASE_RATE = 5.0;                   /* metres per hour before upgrades */
+var BASE_REWARD = 10;                  /* $HPUP per finished session */
+var CAPSULE_COST = 50;
+var SPIN_COST = 30;
+var DAILY_BONUS = 100;
+var SKIN_PRICE = 2;                    /* gems */
+var LEVELS = [0, 1, 5, 25, 100, 500, 2500, 10000, 50000, 250000];
+var NAMES = ["PUPPY","BISCUIT","MOCHI","PEANUT","COOKIE","WAFFLE","PUDDING","BUTTON","CHURRO","MAPLE"];
 
-/* ---------- config ---------- */
-var CORE = [
-  { id:"pick",   ico:"⛏️", name:"Sharper Pick", desc:"A keener edge on the pick — the pup's own digging gets faster.", base:100, per:1, kind:"dig" },
-  { id:"fan",    ico:"🌀", name:"Turbo Fan",    desc:"Cooling airflow over the whole kennel — every source digs faster.", base:300, per:10, kind:"mult" },
-  { id:"treats", ico:"🦴", name:"Power Treats", desc:"Premium fuel for the pup — a permanently faster base dig.", base:700, per:3, kind:"dig" }
+var SKINS = {
+  cream:   { name:"Cream",    body:"#c98d54", ear:"#a06a35", belly:"#f2d5a0" },
+  midnight:{ name:"Midnight", body:"#434a58", ear:"#2b303c", belly:"#79828f" },
+  honey:   { name:"Honey",    body:"#f2c14e", ear:"#d9a62e", belly:"#ffeaa6" },
+  rusty:   { name:"Rusty",    body:"#b85c30", ear:"#93431f", belly:"#eda26e" },
+  snow:    { name:"Snow",     body:"#f6f1e6", ear:"#d9d0ba", belly:"#ffffff" },
+  cocoa:   { name:"Cocoa",    body:"#71462a", ear:"#57341d", belly:"#a9743f" },
+  ash:     { name:"Ash",      body:"#9fb0bd", ear:"#7b8b99", belly:"#d7e2ea" }
+};
+var SKIN_ORDER = ["cream","midnight","honey","rusty","snow","cocoa","ash"];
+
+var STORE = [
+  { id:"shovel", ico:"⛏️", name:"Better Shovel", kind:"rate",   per:1.0,  base:50,   ds:"+1.0 m/h dig rate" },
+  { id:"paws",   ico:"🐾", name:"Power Paws",    kind:"rate",   per:2.5,  base:150,  ds:"+2.5 m/h dig rate" },
+  { id:"golden", ico:"✨", name:"Golden Shovel", kind:"rate",   per:6.0,  base:600,  ds:"+6.0 m/h dig rate" },
+  { id:"radar",  ico:"📡", name:"Sniff Radar",   kind:"rate",   per:12.0, base:1500, ds:"+12.0 m/h dig rate" },
+  { id:"bone",   ico:"🦴", name:"Reward Bone",   kind:"reward", per:5,    base:200,  ds:"+5 $HPUP per finished session" },
+  { id:"collar", ico:"🔔", name:"Turbo Collar",  kind:"mult",   per:0.20, base:400,  ds:"+20% dig rate — multiplies everything" }
 ];
-var RIGS = [
-  { id:"rusty",   ico:"🖥️", name:"Rusty GPU",     desc:"A dusty old card that still crunches hashes.", base:150,  hps:1 },
-  { id:"turbo",   ico:"🚀", name:"Turbo Rig",     desc:"Overclocked and loud — the neighbours complain.", base:1200, hps:8 },
-  { id:"quantum", ico:"🔮", name:"Quantum Kennel", desc:"A kennel that mines in several timelines at once.", base:7500, hps:45 }
+
+var MISSIONS = [
+  { id:"start1",   ico:"⛏️", name:"First Dig",     desc:"Start 1 mining session", goal:1, reward:20,
+    metric:function(s){ return s.sessionsStarted; } },
+  { id:"finish3",  ico:"🏁", name:"Steady Digger", desc:"Finish 3 mining sessions", goal:3, reward:100,
+    metric:function(s){ return s.sessionsCompleted; } },
+  { id:"level2",   ico:"🕳️", name:"Going Deeper",  desc:"Reach Level 2", goal:2, reward:50,
+    metric:function(){ return levelOf(liveDepth()); } },
+  { id:"capsule1", ico:"💊", name:"Lucky Pup",     desc:"Open 1 capsule", goal:1, reward:30,
+    metric:function(s){ return s.capsulesOpened; } },
+  { id:"upgrade3", ico:"🛠️", name:"Tooling Up",    desc:"Buy 3 store upgrades", goal:3, reward:80,
+    metric:function(s){ return s.upgradesBought; } },
+  { id:"share1",   ico:"📣", name:"Tell the Pack", desc:"Share your invite link — the reward lands in your Friends claimable pot", goal:1, reward:250, claimable:true,
+    metric:function(s){ return s.sharedLink ? 1 : 0; } }
 ];
-var TASKS = [
-  { id:"rate10", name:"Full Steam",    desc:"Reach 10 hashes/sec total output", reward:150, metric:function(){ return baseHps(); }, goal:10 },
-  { id:"own3",   name:"Tooling Up",    desc:"Buy any 3 upgrades or rigs", reward:200, metric:function(s){ return s.upgradesBought; }, goal:3 },
-  { id:"block1", name:"Block Breaker", desc:"Complete 1 full block", reward:300, metric:function(s){ return s.blocksDone; }, goal:1 },
-  { id:"block5", name:"Chain Builder", desc:"Complete 5 full blocks", reward:600, metric:function(s){ return s.blocksDone; }, goal:5 }
+
+var SPIN = [
+  { t:"hpup", v:10 }, { t:"hpup", v:25 }, { t:"gem", v:1 }, { t:"hpup", v:50 },
+  { t:"hpup", v:15 }, { t:"gem", v:2 },  { t:"hpup", v:100 }, { t:"hpup", v:40 }
 ];
-var LB_BOTS = [
-  { name:"HashHound_88", amt:2450000 }, { name:"SirBarksalot", amt:1180000 },
-  { name:"NonceNugget", amt:640000 },   { name:"ByteBarker", amt:310000 },
-  { name:"MinerMutt", amt:145000 },     { name:"PupNonce", amt:52000 },
-  { name:"KernelKennel", amt:18000 },   { name:"WaggingMiner", amt:6500 },
-  { name:"DiggyPup", amt:1800 },        { name:"NewPupOnTheBlock", amt:250 }
-];
+
+/* ---------- the pup: one original SVG, recolored per skin ---------- */
+function pupSVG(skinId){
+  var c = SKINS[skinId] || SKINS.cream;
+  return '<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+    + '<path d="M136 132 Q176 128 170 98 Q184 126 162 146 Q148 158 134 148 Z" fill="' + c.ear + '"/>'
+    + '<ellipse cx="100" cy="146" rx="44" ry="36" fill="' + c.body + '"/>'
+    + '<ellipse cx="120" cy="150" rx="14" ry="19" fill="' + c.belly + '" opacity=".8"/>'
+    + '<ellipse cx="78" cy="177" rx="13" ry="7" fill="' + c.ear + '"/>'
+    + '<ellipse cx="124" cy="177" rx="13" ry="7" fill="' + c.ear + '"/>'
+    + '<ellipse cx="57" cy="72" rx="14" ry="27" fill="' + c.ear + '" transform="rotate(13 57 72)"/>'
+    + '<ellipse cx="143" cy="72" rx="14" ry="27" fill="' + c.ear + '" transform="rotate(-13 143 72)"/>'
+    + '<circle cx="100" cy="76" r="42" fill="' + c.body + '"/>'
+    + '<ellipse cx="100" cy="93" rx="19" ry="14" fill="' + c.belly + '"/>'
+    + '<ellipse cx="100" cy="87" rx="7.5" ry="5.5" fill="#3a2410"/>'
+    + '<path d="M100 93 Q100 98 94 99 M100 93 Q100 98 106 99" stroke="#3a2410" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<ellipse cx="100" cy="102" rx="4.5" ry="3" fill="#ff8fa3"/>'
+    + '<path d="M71 70 Q79 61 87 70" stroke="#3a2410" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+    + '<path d="M113 70 Q121 61 129 70" stroke="#3a2410" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="65" cy="86" r="5.5" fill="#ff9d9d" opacity=".55"/>'
+    + '<circle cx="135" cy="86" r="5.5" fill="#ff9d9d" opacity=".55"/>'
+    + '<path d="M63 107 Q100 122 137 107 L137 118 Q100 133 63 118 Z" fill="#e23b3b"/>'
+    + '<circle cx="100" cy="123" r="6" fill="#ffd23c" stroke="#c98f12" stroke-width="2"/>'
+    + '<g transform="rotate(26 140 122)"><rect x="136" y="88" width="7" height="48" rx="3.5" fill="#a06a35"/><path d="M127 136 h25 l-4.5 24 q-8 6.5 -16 0 Z" fill="#9fb6c3" stroke="#6e8896" stroke-width="2"/></g>'
+    + '</svg>';
+}
 
 /* ---------- state ---------- */
 function freshState(){
+  var id = "" + (1000000000 + Math.floor(Math.random() * 8999999999));
   return {
-    balance:0, totalMined:0, blocksDone:0, blockProgress:0,
-    boostEnd:0, boostCdEnd:0,
-    upgrades:{ pick:0, fan:0, treats:0 },
-    rigs:{ rusty:0, turbo:0, quantum:0 },
-    upgradesBought:0, tasksClaimed:{}, lastDaily:"", refId:"",
-    lastSeen:Date.now()
+    v:4,
+    balance:0, gems:0, depth:0, level:1,
+    upgrades:{ shovel:0, paws:0, golden:0, radar:0, bone:0, collar:0 },
+    session:{ state:"idle", startTs:0, endsTs:0 },
+    sessionsStarted:0, sessionsCompleted:0, capsulesOpened:0, upgradesBought:0,
+    skinsOwned:["cream"], skinEquipped:"cream",
+    playerName:NAMES[Math.floor(Math.random() * NAMES.length)],
+    playerRank:1 + Math.floor(Math.random() * 9998),
+    playerId:id, refId:id,
+    claimable:0, friendsCount:0, sharedLink:false,
+    missionsClaimed:{}, lastDailyBonus:"", lastSpinDate:"",
+    history:[], lastSeen:Date.now()
   };
 }
 function migrate(s){
   var f = freshState();
-  for(var k in f){ if(s[k] === undefined) s[k] = f[k]; }
-  if(!s.upgrades || typeof s.upgrades !== "object") s.upgrades = {};
-  if(!s.rigs || typeof s.rigs !== "object") s.rigs = {};
-  if(!s.tasksClaimed || typeof s.tasksClaimed !== "object") s.tasksClaimed = {};
-  var u;
-  for(u in f.upgrades){ if(typeof s.upgrades[u] !== "number") s.upgrades[u] = 0; }
-  for(u in f.rigs){ if(typeof s.rigs[u] !== "number") s.rigs[u] = 0; }
-  /* legacy tap-era save (v1/v2): fold old upgrades into the auto system, keep the rest */
-  if(s.upgrades.tap !== undefined || s.upgrades.tank !== undefined || s.upgrades.regen !== undefined){
-    s.upgrades.pick   += (s.upgrades.tap   || 0); /* Stronger Paw -> Sharper Pick */
-    s.upgrades.fan    += (s.upgrades.tank  || 0); /* Bigger Bowl  -> Turbo Fan */
-    s.upgrades.treats += (s.upgrades.regen || 0); /* Power Naps   -> Power Treats */
-    delete s.upgrades.tap; delete s.upgrades.tank; delete s.upgrades.regen;
-    if(s.tasksClaimed.buy3){ s.tasksClaimed.own3 = true; delete s.tasksClaimed.buy3; }
-    delete s.tasksClaimed.mine1000; /* tap-era task retired; block1 claim carries over */
+  if(!s || typeof s !== "object") return f;
+  var out = f;
+  if(typeof s.balance === "number") out.balance = s.balance;
+  if(typeof s.gems === "number") out.gems = s.gems;
+  if(typeof s.depth === "number") out.depth = s.depth;
+  if(s.upgrades && typeof s.upgrades === "object"){
+    for(var k in out.upgrades){ if(typeof s.upgrades[k] === "number") out.upgrades[k] = s.upgrades[k]; }
   }
-  delete s.energy; delete s.taps;
-  if(typeof s.boostEnd !== "number") s.boostEnd = 0;
-  if(typeof s.boostCdEnd !== "number") s.boostCdEnd = 0;
-  return s;
+  /* v1–v3 saves: blocks found become finished sessions; dig power folds into a shovel head-start */
+  if(typeof s.blocksDone === "number"){
+    out.sessionsCompleted = s.blocksDone;
+    out.sessionsStarted = Math.max(out.sessionsStarted, s.blocksDone);
+  }
+  if(typeof s.upgradesBought === "number") out.upgradesBought = s.upgradesBought;
+  if(s.session && typeof s.session === "object" && s.session.state) out.session = s.session;
+  if(Array.isArray(s.skinsOwned) && s.skinsOwned.length) out.skinsOwned = s.skinsOwned.filter(function(x){ return !!SKINS[x]; });
+  if(!out.skinsOwned.length) out.skinsOwned = ["cream"];
+  if(typeof s.skinEquipped === "string" && SKINS[s.skinEquipped] && out.skinsOwned.indexOf(s.skinEquipped) >= 0) out.skinEquipped = s.skinEquipped;
+  if(typeof s.playerName === "string" && s.playerName) out.playerName = s.playerName;
+  if(typeof s.playerRank === "number") out.playerRank = s.playerRank;
+  var pid = (typeof s.playerId === "string" && /^\d+$/.test(s.playerId)) ? s.playerId
+          : (typeof s.refId === "string" && /^\d+$/.test(s.refId)) ? s.refId : null;
+  if(pid){ out.playerId = pid; out.refId = pid; }
+  if(typeof s.claimable === "number") out.claimable = s.claimable;
+  if(typeof s.friendsCount === "number") out.friendsCount = s.friendsCount;
+  if(s.sharedLink) out.sharedLink = true;
+  if(s.missionsClaimed && typeof s.missionsClaimed === "object") out.missionsClaimed = s.missionsClaimed;
+  if(typeof s.lastDailyBonus === "string") out.lastDailyBonus = s.lastDailyBonus;
+  if(typeof s.lastSpinDate === "string") out.lastSpinDate = s.lastSpinDate;
+  if(typeof s.capsulesOpened === "number") out.capsulesOpened = s.capsulesOpened;
+  if(Array.isArray(s.history)) out.history = s.history.slice(0, 20);
+  if(typeof s.lastSeen === "number") out.lastSeen = s.lastSeen;
+  out.level = levelOf(out.depth);
+  return out;
 }
 function load(){
   try{
@@ -558,64 +764,93 @@ function load(){
   }catch(e){ return freshState(); }
 }
 var S = load();
-if(!S.refId){
-  S.refId = Math.random().toString(36).slice(2,8) + Math.floor(Math.random()*90+10);
-}
 function save(){ S.lastSeen = Date.now(); try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
 
-/* ---------- derived stats ---------- */
-function baseDig(){ return BASE_DIG + S.upgrades.pick * 1 + S.upgrades.treats * 3; }
-function rigHps(){
-  var t = 0;
-  for(var i=0;i<RIGS.length;i++) t += S.rigs[RIGS[i].id] * RIGS[i].hps;
-  return t;
+/* ---------- derived ---------- */
+function digRate(){
+  var r = BASE_RATE, i, it;
+  for(i = 0; i < STORE.length; i++){
+    it = STORE[i];
+    if(it.kind === "rate") r += it.per * (S.upgrades[it.id] || 0);
+  }
+  var mult = 1;
+  for(i = 0; i < STORE.length; i++){
+    it = STORE[i];
+    if(it.kind === "mult") mult += it.per * (S.upgrades[it.id] || 0);
+  }
+  return r * mult;
 }
-function fanMult(){ return 1 + S.upgrades.fan * 0.10; }
-function baseHps(){ return (baseDig() + rigHps()) * fanMult(); }
-function boostActive(){ return Date.now() < S.boostEnd; }
-function hashesPerSec(){ return baseHps() * (boostActive() ? BOOST_MULT : 1); }
-function boostState(){
-  var now = Date.now();
-  if(now < S.boostEnd) return { mode:"active", left:(S.boostEnd - now)/1000, frac:(S.boostEnd - now)/BOOST_MS };
-  if(now < S.boostCdEnd) return { mode:"cd", left:(S.boostCdEnd - now)/1000, frac:(S.boostCdEnd - now)/BOOST_CD_MS };
-  return { mode:"ready", left:0, frac:0 };
+function sessionReward(){
+  var rw = BASE_REWARD, i, it;
+  for(i = 0; i < STORE.length; i++){
+    it = STORE[i];
+    if(it.kind === "reward") rw += it.per * (S.upgrades[it.id] || 0);
+  }
+  return rw;
 }
-function totalRigs(){ return S.rigs.rusty + S.rigs.turbo + S.rigs.quantum; }
-function blockNumber(){ return S.blocksDone + 1; }
-function epochNumber(){ return Math.floor(S.blocksDone / BLOCKS_PER_EPOCH) + 1; }
-function blockReward(){ return 250 + (blockNumber() - 1) * 50; }
-function coreCost(c){ return Math.ceil(c.base * Math.pow(1.6, S.upgrades[c.id])); }
-function rigCost(r){ return Math.ceil(r.base * Math.pow(1.6, S.rigs[r.id])); }
+function storeCost(it){ return Math.ceil(it.base * Math.pow(1.6, S.upgrades[it.id] || 0)); }
+function levelOf(d){
+  var lv = 1;
+  for(var i = 0; i < LEVELS.length; i++){ if(d >= LEVELS[i]) lv = i + 1; }
+  return lv;
+}
+function liveDepth(){
+  var d = S.depth;
+  if(S.session.state === "running"){
+    var elapsedH = (Date.now() - S.session.startTs) / 3600000;
+    if(elapsedH < 0) elapsedH = 0;
+    if(elapsedH > 2) elapsedH = 2;
+    d += digRate() * elapsedH;
+  }
+  return d;
+}
+function pushHist(ico, txt){
+  S.history.unshift({ t:Date.now(), ico:ico, txt:txt });
+  if(S.history.length > 20) S.history.length = 20;
+}
+function checkLevelUp(){
+  var lv = levelOf(S.depth);
+  if(lv > S.level){
+    S.level = lv;
+    pushHist("🎉", "Level up! Reached Level " + lv);
+    toast("🎉 Level Up! You reached Level " + lv);
+    haptic("success");
+  }
+}
+function finalizeSession(){
+  if(S.session.state !== "running") return;
+  if(Date.now() < S.session.endsTs) return;
+  S.depth += digRate() * 2; /* full 2h of digging, even while away */
+  S.session.state = "done";
+  checkLevelUp();
+  save();
+}
 
 /* ---------- formatting ---------- */
-function fmt(n){
-  n = Math.floor(n);
-  if(n < 1000) return "" + n;
-  var units = ["K","M","B","T","Qa","Qi"], v = n, i = -1;
-  while(v >= 1000 && i < units.length - 1){ v /= 1000; i++; }
-  return (v >= 100 ? Math.floor(v) : (Math.round(v*10)/10)) + units[i];
+function fmt2(n){ return (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 }); }
+function fmtInt(n){ return Math.floor(n).toLocaleString("en-US"); }
+function fmtDepth(d){
+  if(d >= 1000) return fmtInt(d) + "m";
+  if(d >= 100) return "" + Math.floor(d) + "m";
+  return (Math.round(d * 10) / 10).toFixed(1) + "m";
 }
-function fmtFull(n){ return Math.floor(n).toLocaleString("en-US"); }
-function fmtRate(n){
-  if(n < 100 && Math.abs(n - Math.round(n)) > 0.001) return "" + (Math.round(n*10)/10);
-  return fmt(n);
+function fmtRate(r){ return (Math.round(r * 10) / 10).toFixed(1) + "/h"; }
+function fmtClock(ms){
+  if(ms < 0) ms = 0;
+  var s = Math.ceil(ms / 1000);
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h + ":" + (m < 10 ? "0" : "") + m + ":" + (ss < 10 ? "0" : "") + ss;
 }
-function fmtMult(m){ return "×" + (Math.round(m*100)/100); }
-function fmtClock(sec){
-  sec = Math.max(0, Math.ceil(sec));
-  var m = Math.floor(sec/60), s = sec % 60;
-  return m + ":" + (s < 10 ? "0" : "") + s;
+function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+function timeStr(ts){
+  var d = new Date(ts);
+  var hh = d.getHours(), mm = d.getMinutes();
+  return (d.getMonth() + 1) + "/" + d.getDate() + " " + (hh < 10 ? "0" : "") + hh + ":" + (mm < 10 ? "0" : "") + mm;
 }
 
 /* ---------- telegram ---------- */
 var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-if(tg){
-  try{
-    tg.ready(); tg.expand();
-    var tp = tg.themeParams || {};
-    if(tp.bg_color) document.documentElement.style.setProperty("--bg", tp.bg_color);
-  }catch(e){}
-}
+if(tg){ try{ tg.ready(); tg.expand(); }catch(e){} }
 function haptic(kind){
   if(tg && tg.HapticFeedback){
     try{
@@ -628,14 +863,21 @@ function haptic(kind){
 /* ---------- dom ---------- */
 function $(id){ return document.getElementById(id); }
 var els = {
-  bal:$("bal"), hps:$("hpsLine"),
-  epoch:$("epochNum"), blockTop:$("blockNumTop"), blockNum:$("blockNum"),
-  blockTxt:$("blockTxt"), blockFill:$("blockFill"), blockReward:$("blockRewardTxt"),
-  digScene:$("digScene"), digStatus:$("digStatus"), digRate:$("digRate"),
-  pupL:$("pupHelperL"), pupR:$("pupHelperR"),
-  boostBtn:$("boostBtn"), boostFill:$("boostFill"), boostState:$("boostState"),
-  stTotal:$("stTotal"), stBlocks:$("stBlocks"), stRate:$("stRate"),
-  dailyBtn:$("dailyBtn"), toast:$("toast")
+  playerLine:$("playerLine"), playerId:$("playerId"),
+  balPill:$("balPill"), rewardPill:$("rewardPill"),
+  lvlNow:$("lvlNow"), lvlNowDepth:$("lvlNowDepth"), lvlNext:$("lvlNext"), lvlNextDepth:$("lvlNextDepth"),
+  meterFill:$("meterFill"), meterChip:$("meterChip"), depthNow:$("depthNow"), rateNow:$("rateNow"),
+  pupHome:$("pupHome"), statusTxt:$("statusTxt"), mainBtn:$("mainBtn"),
+  gemHero:$("gemPillHero"), skinGrid:$("skinGrid"),
+  friendsCount:$("friendsCount"), inviteLink:$("inviteLink"), claimableAmt:$("claimableAmt"), claimBtn:$("claimBtn"),
+  refHistCount:$("refHistCount"),
+  walBal:$("walBal"), walGems:$("walGems"), wdBal:$("wdBal"), wdGems:$("wdGems"),
+  historyList:$("historyList"),
+  balStore:$("balStore"), balCaps:$("balCaps"), balSpin:$("balSpin"),
+  shopGrid:$("shopGrid"), missionList:$("missionList"), dailyBtn:$("dailyBtn"),
+  capBtn:$("capBtn"), capPrize:$("capPrize"), capSub:$("capSub"), capsuleArt:$("capsuleArt"),
+  wheel:$("wheel"), spinBtn:$("spinBtn"), spinPrize:$("spinPrize"), spinSub:$("spinSub"),
+  toast:$("toast")
 };
 var toastTimer = null;
 function toast(msg){
@@ -645,362 +887,467 @@ function toast(msg){
   toastTimer = setTimeout(function(){ els.toast.classList.remove("show"); }, 2400);
 }
 
-/* ---------- economy core ---------- */
-function celebrateBlock(num, reward){
-  toast("🧱 Block #" + num + " mined! +" + fmtFull(reward) + " $HPUP bonus");
-  haptic("success");
-  var r = els.digScene.getBoundingClientRect();
-  var cx = r.width/2, cy = r.height * 0.42;
-  var f = document.createElement("div");
-  f.className = "floater";
-  f.textContent = "+" + fmt(reward);
-  f.style.left = cx + "px"; f.style.top = cy + "px"; f.style.fontSize = "26px";
-  f.style.setProperty("--dx", "0px");
-  els.digScene.appendChild(f);
-  setTimeout(function(){ f.remove(); }, 950);
-  var sh = document.createElement("div");
-  sh.className = "shock";
-  sh.style.left = cx + "px"; sh.style.top = cy + "px";
-  els.digScene.appendChild(sh);
-  setTimeout(function(){ sh.remove(); }, 600);
-}
-function earn(amount){
-  if(amount <= 0) return;
-  S.balance += amount;
-  S.totalMined += amount;
-  S.blockProgress += amount;
-  while(S.blockProgress >= BLOCK_SIZE){
-    S.blockProgress -= BLOCK_SIZE;
-    S.blocksDone++;
-    var reward = 250 + (S.blocksDone - 1) * 50; /* completed block's tier */
-    S.balance += reward;
-    S.totalMined += reward;
-    celebrateBlock(S.blocksDone, reward);
+/* ---------- render ---------- */
+function inviteURL(){ return "https://t.me/HashPupBot/app?startapp=" + S.refId; }
+function renderDynamic(){
+  finalizeSession();
+  var bal = fmt2(S.balance);
+  els.balPill.textContent = bal;
+  els.rewardPill.textContent = "+" + sessionReward() + " / 2H";
+  els.walBal.textContent = bal;
+  els.wdBal.textContent = bal;
+  els.walGems.textContent = fmtInt(S.gems);
+  els.wdGems.textContent = fmtInt(S.gems);
+  els.gemHero.textContent = fmtInt(S.gems);
+  els.balStore.textContent = fmtInt(S.balance);
+  els.balCaps.textContent = fmtInt(S.balance);
+  els.balSpin.textContent = fmtInt(S.balance);
+  /* depth meter */
+  var d = liveDepth();
+  var lv = levelOf(d);
+  var cur = LEVELS[lv - 1];
+  var next = (lv < LEVELS.length) ? LEVELS[lv] : null;
+  els.lvlNow.textContent = lv;
+  els.lvlNowDepth.textContent = fmtDepth(cur);
+  if(next !== null){ els.lvlNext.textContent = lv + 1; els.lvlNextDepth.textContent = fmtDepth(next); }
+  else { els.lvlNext.textContent = "MAX"; els.lvlNextDepth.textContent = "★"; }
+  var pct = next ? Math.min(100, Math.max(0, (d - cur) / (next - cur) * 100)) : 100;
+  els.meterFill.style.height = pct + "%";
+  els.meterChip.style.bottom = pct + "%";
+  els.depthNow.textContent = fmtDepth(d);
+  els.rateNow.textContent = fmtRate(digRate());
+  /* session status + main button */
+  var st = S.session.state;
+  if(st === "running"){
+    els.statusTxt.textContent = "⛏️ Mining… " + fmtClock(S.session.endsTs - Date.now());
+    els.mainBtn.textContent = "⏹ Stop Mining";
+    els.pupHome.className = "pupHome mining";
+  } else if(st === "done"){
+    els.statusTxt.textContent = "🎁 Reward Ready!";
+    els.mainBtn.textContent = "🎁 Claim +" + sessionReward() + " $HPUP";
+    els.pupHome.className = "pupHome idle";
+  } else {
+    els.statusTxt.textContent = "Ready to Mine";
+    els.mainBtn.textContent = "⛏️ Start Mining";
+    els.pupHome.className = "pupHome idle";
+  }
+  /* friends */
+  els.claimableAmt.textContent = fmt2(S.claimable);
+  els.claimBtn.disabled = S.claimable <= 0;
+  els.friendsCount.textContent = fmtInt(S.friendsCount);
+  els.refHistCount.textContent = fmtInt(S.friendsCount);
+  /* daily */
+  var dClaimed = S.lastDailyBonus === todayStr();
+  els.dailyBtn.disabled = dClaimed;
+  els.dailyBtn.textContent = dClaimed ? "✔ Claimed — back tomorrow" : "Claim +" + DAILY_BONUS + " $HPUP";
+  /* spin */
+  if(!spinning){
+    var free = S.lastSpinDate !== todayStr();
+    els.spinBtn.textContent = free ? "🎡 Spin FREE" : "🎡 Spin — " + SPIN_COST + " $HPUP";
+    els.spinBtn.disabled = !free && S.balance < SPIN_COST;
+    els.spinSub.textContent = free ? "Your free daily spin is ready!" : "Free spin used today — extra spins cost " + SPIN_COST + " $HPUP each.";
   }
 }
-
-/* ---------- boost (the one button — timed, not tap-spam) ---------- */
-els.boostBtn.addEventListener("click", function(){
-  var st = boostState();
-  if(st.mode !== "ready") return;
-  var now = Date.now();
-  S.boostEnd = now + BOOST_MS;
-  S.boostCdEnd = S.boostEnd + BOOST_CD_MS;
-  haptic("success");
-  toast("⚡ OVERCLOCK! Whole kennel at 2× hashrate for 30s");
-  save(); render();
-});
-
-/* ---------- shop rendering ---------- */
-function shopRow(opts){
-  var row = document.createElement("div");
-  row.className = "shopItem";
-  row.innerHTML =
-    '<div class="ico">' + opts.ico + '</div>' +
-    '<div class="info"><div class="nm">' + opts.name + ' <span class="lvl">' + opts.lvlTxt + '</span></div>' +
-    '<div class="ds">' + opts.desc + '<br>' + opts.effect + '</div></div>';
-  var b = document.createElement("button");
-  b.className = "btn buy";
-  b.innerHTML = fmtFull(opts.cost) + " <small>$HPUP</small>";
-  b.disabled = S.balance < opts.cost;
-  b.addEventListener("click", function(){
-    if(S.balance < opts.cost) return;
-    S.balance -= opts.cost;
-    S.upgradesBought++;
-    opts.apply();
-    haptic("success");
-    toast("✅ " + opts.name + " acquired!");
-    save(); render();
+function renderSkins(){
+  els.skinGrid.innerHTML = "";
+  SKIN_ORDER.forEach(function(id){
+    var sk = SKINS[id];
+    var owned = S.skinsOwned.indexOf(id) >= 0;
+    var equipped = S.skinEquipped === id;
+    var card = document.createElement("div");
+    card.className = "skinCard";
+    card.innerHTML = '<div class="snm">' + sk.name + '</div><div class="simg">' + pupSVG(id) + '</div>';
+    var b = document.createElement("button");
+    b.className = "btn";
+    if(equipped){ b.textContent = "✔ EQUIPPED"; b.disabled = true; }
+    else if(owned){ b.textContent = "EQUIP"; }
+    else { b.innerHTML = "BUY 💎 " + SKIN_PRICE; b.disabled = S.gems < SKIN_PRICE; }
+    b.addEventListener("click", function(){
+      if(S.skinEquipped === id) return;
+      if(S.skinsOwned.indexOf(id) < 0){
+        if(S.gems < SKIN_PRICE) return;
+        S.gems -= SKIN_PRICE;
+        S.skinsOwned.push(id);
+        pushHist("🐶", "Bought the " + sk.name + " skin");
+        toast("🐶 " + sk.name + " skin unlocked!");
+      } else {
+        toast("🐶 " + sk.name + " equipped!");
+      }
+      S.skinEquipped = id;
+      haptic("success");
+      save(); renderAll();
+    });
+    card.appendChild(b);
+    els.skinGrid.appendChild(card);
   });
-  row.appendChild(b);
-  return row;
 }
 function renderShop(){
-  var core = $("shopCore"); core.innerHTML = "";
-  CORE.forEach(function(c){
-    var lvl = S.upgrades[c.id], cur, nxt, label;
-    if(c.kind === "mult"){
-      label = "Kennel multiplier";
-      cur = fmtMult(fanMult()); nxt = fmtMult(1 + (lvl + 1) * 0.10);
-    } else {
-      label = "Base dig rate";
-      cur = fmtRate(baseDig()) + "/s"; nxt = fmtRate(baseDig() + c.per) + "/s";
-    }
-    core.appendChild(shopRow({
-      ico:c.ico, name:c.name, lvlTxt:"Lv." + lvl, desc:c.desc,
-      effect:label + ": <b>" + cur + "</b> → Next: <b>" + nxt + "</b>",
-      cost:coreCost(c),
-      apply:function(){ S.upgrades[c.id]++; }
-    }));
-  });
-  var rigs = $("shopRigs"); rigs.innerHTML = "";
-  RIGS.forEach(function(r){
-    var owned = S.rigs[r.id];
-    rigs.appendChild(shopRow({
-      ico:r.ico, name:r.name, lvlTxt:"×" + owned, desc:r.desc,
-      effect:"Each digs <b>" + r.hps + " hashes/s</b>" + (owned ? " · Fleet total: <b>" + (owned*r.hps) + "/s</b>" : ""),
-      cost:rigCost(r),
-      apply:function(){ S.rigs[r.id]++; }
-    }));
+  els.shopGrid.innerHTML = "";
+  STORE.forEach(function(it){
+    var lv = S.upgrades[it.id] || 0;
+    var cost = storeCost(it);
+    var card = document.createElement("div");
+    card.className = "shopCard";
+    card.innerHTML = '<div class="sic2">' + it.ico + '</div><div class="snm2">' + it.name + '</div>'
+      + '<div class="slv">' + (lv ? "Level " + lv : "Not owned") + '</div>'
+      + '<div class="sds">' + it.ds + '</div>';
+    var b = document.createElement("button");
+    b.className = "btn";
+    b.innerHTML = "🪙 " + fmtInt(cost);
+    b.disabled = S.balance < cost;
+    b.addEventListener("click", function(){
+      var c = storeCost(it);
+      if(S.balance < c) return;
+      S.balance -= c;
+      S.upgrades[it.id] = (S.upgrades[it.id] || 0) + 1;
+      S.upgradesBought++;
+      pushHist("🛠️", "Bought " + it.name + " Lv." + S.upgrades[it.id]);
+      haptic("success");
+      toast("✅ " + it.name + " Lv." + S.upgrades[it.id] + "!");
+      save(); renderAll();
+    });
+    card.appendChild(b);
+    els.shopGrid.appendChild(card);
   });
 }
-
-/* ---------- tasks ---------- */
-function renderTasks(){
-  var list = $("taskList"); list.innerHTML = "";
-  TASKS.forEach(function(t){
-    var prog = Math.min(t.metric(S), t.goal), claimed = !!S.tasksClaimed[t.id];
+function renderMissions(){
+  els.missionList.innerHTML = "";
+  MISSIONS.forEach(function(m){
+    var prog = Math.min(m.metric(S), m.goal);
+    var claimed = !!S.missionsClaimed[m.id];
     var row = document.createElement("div");
-    row.className = "task";
-    row.innerHTML =
-      '<div class="info"><div class="nm">' + t.name + '</div>' +
-      '<div class="pr">' + t.desc + ' — ' + fmtFull(prog) + ' / ' + fmtFull(t.goal) + '</div>' +
-      '<div class="rw">Reward: +' + t.reward + ' $HPUP</div></div>';
+    row.className = "mission";
+    row.innerHTML = '<div class="mic">' + m.ico + '</div><div class="minfo"><div class="mnm">' + m.name + '</div>'
+      + '<div class="mds">' + m.desc + ' — ' + fmtInt(prog) + ' / ' + fmtInt(m.goal) + '</div>'
+      + '<div class="mrw">Reward: +' + m.reward + ' $HPUP' + (m.claimable ? ' (to Friends pot)' : '') + '</div></div>';
     if(claimed){
-      var d = document.createElement("div"); d.className = "doneTag"; d.textContent = "✔ Done";
+      var d = document.createElement("div");
+      d.className = "doneTag"; d.textContent = "✔ Done";
       row.appendChild(d);
     } else {
       var b = document.createElement("button");
-      b.className = "btn claim"; b.textContent = "Claim";
-      b.disabled = prog < t.goal;
+      b.className = "btn"; b.textContent = "Claim";
+      b.disabled = prog < m.goal;
       b.addEventListener("click", function(){
-        if(t.metric(S) < t.goal || S.tasksClaimed[t.id]) return;
-        S.tasksClaimed[t.id] = true;
-        S.balance += t.reward;
+        if(m.metric(S) < m.goal || S.missionsClaimed[m.id]) return;
+        S.missionsClaimed[m.id] = true;
+        if(m.claimable){
+          S.claimable += m.reward;
+          pushHist("📜", "Mission " + m.name + ": +" + m.reward + " $HPUP to claimable");
+          toast("🎉 +" + m.reward + " $HPUP is waiting in your Friends pot!");
+        } else {
+          S.balance += m.reward;
+          pushHist("📜", "Mission " + m.name + ": +" + m.reward + " $HPUP");
+          toast("🎉 Mission complete! +" + m.reward + " $HPUP");
+        }
         haptic("success");
-        toast("🎉 Task complete! +" + t.reward + " $HPUP");
-        save(); render();
+        save(); renderAll();
       });
       row.appendChild(b);
     }
-    list.appendChild(row);
+    els.missionList.appendChild(row);
   });
 }
-
-/* ---------- leaderboard ---------- */
-function renderRank(){
-  var rows = LB_BOTS.map(function(b){ return { name:b.name, amt:b.amt, me:false }; });
-  rows.push({ name:"You 🐶", amt:Math.floor(S.totalMined), me:true });
-  rows.sort(function(a,b){ return b.amt - a.amt; });
-  var list = $("lbList"); list.innerHTML = "";
-  rows.forEach(function(r, i){
+function renderHistory(){
+  var list = els.historyList;
+  list.innerHTML = "";
+  if(!S.history.length){
+    list.innerHTML = '<div class="emptyNote">Nothing yet — start mining and your story appears here.</div>';
+    return;
+  }
+  S.history.forEach(function(h){
     var d = document.createElement("div");
-    d.className = "lbRow" + (r.me ? " me" : "");
-    d.innerHTML = '<div class="rk">' + (i+1) + '</div><div class="who">' + r.name + '</div><div class="amt">' + fmt(r.amt) + ' $HPUP</div>';
+    d.className = "histItem";
+    d.innerHTML = '<div class="hic">' + h.ico + '</div><div class="htx"></div><div class="htm">' + timeStr(h.t) + '</div>';
+    d.querySelector(".htx").textContent = h.txt;
     list.appendChild(d);
   });
 }
+function renderAll(){
+  els.pupHome.innerHTML = pupSVG(S.skinEquipped);
+  els.inviteLink.textContent = inviteURL();
+  renderDynamic();
+  renderSkins();
+  renderShop();
+  renderMissions();
+  renderHistory();
+}
+
+/* ---------- session actions ---------- */
+els.mainBtn.addEventListener("click", function(){
+  var st = S.session.state;
+  if(st === "idle"){
+    S.session.state = "running";
+    S.session.startTs = Date.now();
+    S.session.endsTs = Date.now() + SESSION_MS;
+    S.sessionsStarted++;
+    pushHist("⛏️", "Started a 2h mining session");
+    haptic("success");
+    toast("⛏️ Mining started! Come back in 2 hours for the reward.");
+  } else if(st === "running"){
+    var elapsedH = Math.min(2, Math.max(0, (Date.now() - S.session.startTs) / 3600000));
+    var dug = digRate() * elapsedH;
+    S.depth += dug;
+    S.session.state = "idle";
+    S.session.startTs = 0; S.session.endsTs = 0;
+    pushHist("⏹", "Stopped early — kept " + fmtDepth(dug) + " of depth");
+    checkLevelUp();
+    haptic("tap");
+    toast("Stopped — you kept " + fmtDepth(dug) + ". Rewards need a full session.");
+  } else if(st === "done"){
+    var rw = sessionReward();
+    S.balance += rw;
+    S.sessionsCompleted++;
+    S.session.state = "idle";
+    S.session.startTs = 0; S.session.endsTs = 0;
+    pushHist("🎁", "Session complete: claimed +" + rw + " $HPUP");
+    haptic("success");
+    toast("🎁 +" + rw + " $HPUP claimed! Great digging.");
+  }
+  save(); renderAll();
+});
 
 /* ---------- daily bonus ---------- */
-function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
-function renderDaily(){
-  var claimed = S.lastDaily === todayStr();
-  els.dailyBtn.disabled = claimed;
-  els.dailyBtn.textContent = claimed ? "✔ Claimed — come back tomorrow" : "Claim +" + DAILY_BONUS + " $HPUP";
-}
 els.dailyBtn.addEventListener("click", function(){
-  if(S.lastDaily === todayStr()) return;
-  S.lastDaily = todayStr();
+  if(S.lastDailyBonus === todayStr()) return;
+  S.lastDailyBonus = todayStr();
   S.balance += DAILY_BONUS;
+  pushHist("🎁", "Daily bonus: +" + DAILY_BONUS + " $HPUP");
   haptic("success");
   toast("🎁 Daily bonus claimed! +" + DAILY_BONUS + " $HPUP");
-  save(); render();
+  save(); renderAll();
 });
 
-/* ---------- referral ---------- */
-$("refLink").value = "https://t.me/HashPupBot?start=ref_" + S.refId;
-$("copyRefBtn").addEventListener("click", function(){
-  var inp = $("refLink");
-  function done(){ toast("🔗 Referral link copied!"); haptic("success"); }
+/* ---------- capsules ---------- */
+var capBusy = false;
+els.capBtn.addEventListener("click", function(){
+  if(capBusy) return;
+  if(S.balance < CAPSULE_COST){ toast("Not enough $HPUP — a capsule costs " + CAPSULE_COST + "."); return; }
+  S.balance -= CAPSULE_COST;
+  S.capsulesOpened++;
+  pushHist("💊", "Opened a capsule (-" + CAPSULE_COST + " $HPUP)");
+  capBusy = true;
+  els.capBtn.disabled = true;
+  els.capsuleArt.classList.remove("opening");
+  void els.capsuleArt.offsetWidth;
+  els.capPrize.textContent = "Opening…";
+  els.capSub.textContent = "";
+  save(); renderDynamic();
+  setTimeout(function(){ els.capsuleArt.classList.add("opening"); }, 60);
+  setTimeout(function(){
+    var roll = Math.random(), prizeTxt;
+    if(roll < 0.45){
+      var amt = 20 + Math.floor(Math.random() * 181);
+      S.balance += amt;
+      prizeTxt = "+" + amt + " $HPUP";
+      pushHist("💊", "Capsule prize: +" + amt + " $HPUP");
+    } else if(roll < 0.75){
+      var g = 1 + Math.floor(Math.random() * 3);
+      S.gems += g;
+      prizeTxt = "💎 +" + g + " Gems";
+      pushHist("💊", "Capsule prize: +" + g + " gems");
+    } else {
+      var unowned = SKIN_ORDER.filter(function(x){ return S.skinsOwned.indexOf(x) < 0; });
+      if(unowned.length){
+        var sk = unowned[Math.floor(Math.random() * unowned.length)];
+        S.skinsOwned.push(sk);
+        prizeTxt = "🐶 New skin: " + SKINS[sk].name + "!";
+        pushHist("💊", "Capsule prize: unlocked the " + SKINS[sk].name + " skin");
+      } else {
+        S.gems += 3;
+        prizeTxt = "💎 +3 Gems";
+        pushHist("💊", "Capsule prize: +3 gems");
+      }
+    }
+    els.capPrize.textContent = "🎉 " + prizeTxt;
+    els.capSub.textContent = "Nice dig, pup!";
+    capBusy = false;
+    els.capBtn.disabled = false;
+    haptic("success");
+    save(); renderAll();
+  }, 700);
+});
+
+/* ---------- spin ---------- */
+var spinning = false, spinRot = 0;
+function buildWheel(){
+  var cols = ["#ffd964","#fff3cf","#ffb84d","#fff3cf","#ffd964","#fff3cf","#ffb84d","#fff3cf"];
+  var stops = [];
+  for(var i = 0; i < 8; i++) stops.push(cols[i] + " " + (i * 45) + "deg " + ((i + 1) * 45) + "deg");
+  els.wheel.style.background = "conic-gradient(from -22.5deg, " + stops.join(", ") + ")";
+  for(var j = 0; j < 8; j++){
+    var seg = document.createElement("div");
+    seg.className = "seg";
+    seg.style.transform = "rotate(" + (j * 45) + "deg)";
+    seg.innerHTML = "<span>" + (SPIN[j].t === "gem" ? "💎" + SPIN[j].v : "+" + SPIN[j].v) + "</span>";
+    els.wheel.appendChild(seg);
+  }
+}
+els.spinBtn.addEventListener("click", function(){
+  if(spinning) return;
+  var free = S.lastSpinDate !== todayStr();
+  if(!free && S.balance < SPIN_COST){ toast("Not enough $HPUP for an extra spin."); return; }
+  if(!free) S.balance -= SPIN_COST;
+  S.lastSpinDate = todayStr();
+  spinning = true;
+  els.spinBtn.disabled = true;
+  els.spinPrize.textContent = "Spinning…";
+  var idx = Math.floor(Math.random() * SPIN.length);
+  var seg = SPIN[idx];
+  var target = (360 - idx * 45) % 360;
+  var delta = (target - (spinRot % 360) + 360) % 360;
+  spinRot += 360 * 5 + delta;
+  els.wheel.style.transition = "transform 4.2s cubic-bezier(.12,.8,.08,1)";
+  els.wheel.style.transform = "rotate(" + spinRot + "deg)";
+  save(); renderDynamic();
+  setTimeout(function(){
+    spinning = false;
+    if(seg.t === "gem"){
+      S.gems += seg.v;
+      els.spinPrize.textContent = "🎉 You won 💎 " + seg.v + "!";
+      pushHist("🎡", "Lucky Spin: +" + seg.v + " gems");
+    } else {
+      S.balance += seg.v;
+      els.spinPrize.textContent = "🎉 You won +" + seg.v + " $HPUP!";
+      pushHist("🎡", "Lucky Spin: +" + seg.v + " $HPUP");
+    }
+    haptic("success");
+    save(); renderAll();
+  }, 4400);
+});
+
+/* ---------- friends ---------- */
+function legacyCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  ta.remove();
+}
+$("shareBtn").addEventListener("click", function(){
+  var link = inviteURL();
+  if(!S.sharedLink){
+    S.sharedLink = true;
+    save(); renderMissions();
+  }
+  var url = "https://t.me/share/url?url=" + encodeURIComponent(link)
+    + "&text=" + encodeURIComponent("Join my HashPup squad and start mining $HPUP! 🐶⛏️");
+  if(tg && tg.openTelegramLink){ try{ tg.openTelegramLink(url); haptic("tap"); return; }catch(e){} }
+  window.open(url, "_blank");
+  toast("Share your link with the pack!");
+});
+$("copyBtn").addEventListener("click", function(){
+  var link = inviteURL();
+  function done(){ toast("🔗 Invite link copied!"); haptic("success"); }
   if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(inp.value).then(done, function(){ inp.select(); document.execCommand("copy"); done(); });
-  } else { inp.select(); document.execCommand("copy"); done(); }
+    navigator.clipboard.writeText(link).then(done, function(){ legacyCopy(link); done(); });
+  } else { legacyCopy(link); done(); }
+});
+els.claimBtn.addEventListener("click", function(){
+  if(S.claimable <= 0) return;
+  var amt = S.claimable;
+  S.claimable = 0;
+  S.balance += amt;
+  pushHist("🎁", "Claimed referral rewards: +" + fmtInt(amt) + " $HPUP");
+  haptic("success");
+  toast("🎁 Claimed +" + fmtInt(amt) + " $HPUP!");
+  save(); renderAll();
+});
+$("refHistToggle").addEventListener("click", function(){
+  var body = $("refHistBody");
+  var show = body.style.display === "none";
+  body.style.display = show ? "" : "none";
+  this.textContent = show ? "🙈 Hide" : "👁 Show";
 });
 
-/* ---------- reset ---------- */
+/* ---------- misc home / wallet ---------- */
+$("pawBtn").addEventListener("click", function(){
+  toast("🐾 " + S.playerName + " · Level " + levelOf(liveDepth()) + " · " + fmtInt(S.sessionsCompleted) + " sessions dug");
+  haptic("tap");
+});
+document.querySelectorAll("[data-soon]").forEach(function(b){
+  b.addEventListener("click", function(){ toast("Coming soon at full launch!"); });
+});
 $("resetBtn").addEventListener("click", function(){
-  if(!confirm("Reset your HashPup save? Balance, rigs and progress will be wiped.")) return;
+  if(!confirm("Reset your HashPup save? Balance, depth, skins and progress will be wiped.")) return;
   try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
   S = freshState();
-  S.refId = Math.random().toString(36).slice(2,8) + Math.floor(Math.random()*90+10);
-  $("refLink").value = "https://t.me/HashPupBot?start=ref_" + S.refId;
-  save(); render();
-  toast("🗑️ Save reset. Fresh kennel, fresh pup!");
+  els.playerLine.textContent = "#" + S.playerRank + " " + S.playerName;
+  els.playerId.textContent = S.playerId;
+  save(); renderAll();
+  toast("🗑️ Save reset. A brand-new pup moves in!");
+});
+
+/* ---------- sub-tabs ---------- */
+$("tabSkins").addEventListener("click", function(){
+  $("tabSkins").classList.add("active"); $("tabPackages").classList.remove("active");
+  $("skinsPane").style.display = ""; $("packagesPane").style.display = "none";
+});
+$("tabPackages").addEventListener("click", function(){
+  $("tabPackages").classList.add("active"); $("tabSkins").classList.remove("active");
+  $("packagesPane").style.display = ""; $("skinsPane").style.display = "none";
+});
+document.querySelectorAll("[data-wtab]").forEach(function(b){
+  b.addEventListener("click", function(){
+    document.querySelectorAll("[data-wtab]").forEach(function(x){ x.classList.remove("active"); });
+    b.classList.add("active");
+    ["withdrawal","deposit","history"].forEach(function(t){
+      $("wtab-" + t).style.display = (t === b.getAttribute("data-wtab")) ? "" : "none";
+    });
+    if(b.getAttribute("data-wtab") === "history") renderHistory();
+  });
+});
+
+/* ---------- overlays ---------- */
+function openOverlay(name){
+  document.querySelectorAll(".overlay").forEach(function(o){ o.classList.remove("show"); });
+  $("ov-" + name).classList.add("show");
+  renderAll();
+  haptic("tap");
+}
+document.querySelectorAll("[data-overlay]").forEach(function(b){
+  b.addEventListener("click", function(){ openOverlay(b.getAttribute("data-overlay")); });
+});
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var ov = b.closest(".overlay");
+    if(ov) ov.classList.remove("show");
+    haptic("tap");
+  });
 });
 
 /* ---------- navigation ---------- */
-var currentView = "mine";
 var navBtns = document.querySelectorAll("#nav button");
 navBtns.forEach(function(b){
   b.addEventListener("click", function(){
     navBtns.forEach(function(x){ x.classList.remove("active"); });
     b.classList.add("active");
     document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("active"); });
-    currentView = b.getAttribute("data-view");
-    $("view-" + currentView).classList.add("active");
+    $("view-" + b.getAttribute("data-view")).classList.add("active");
+    document.querySelectorAll(".overlay").forEach(function(o){ o.classList.remove("show"); });
     $("main").scrollTop = 0;
     haptic("tap");
-    render();
+    renderAll();
   });
 });
 
-/* ---------- render ---------- */
-function render(){
-  var hps = hashesPerSec(), boosting = boostActive();
-  els.bal.innerHTML = fmt(S.balance) + " <small>$HPUP</small>";
-  els.hps.innerHTML = "⚡ <b>" + fmtRate(hps) + "</b> hashes/s" + (boosting ? ' <span class="boostTag">· 🔥 2× OVERCLOCK</span>' : "");
-  els.digRate.textContent = fmtRate(hps);
-  els.digStatus.textContent = boosting ? "🔥 OVERCLOCKED — digging at double speed!" : "⛏️ Pup digging…";
-  els.digStatus.classList.toggle("boosting", boosting);
-  els.pupL.hidden = totalRigs() < 1;
-  els.pupR.hidden = totalRigs() < 3;
-  els.epoch.textContent = epochNumber();
-  els.blockTop.textContent = "#" + blockNumber();
-  els.blockNum.textContent = "#" + blockNumber();
-  els.blockTxt.textContent = fmtFull(S.blockProgress) + " / " + fmtFull(BLOCK_SIZE);
-  els.blockFill.style.width = Math.min(100, S.blockProgress / BLOCK_SIZE * 100) + "%";
-  els.blockReward.textContent = "+" + fmtFull(blockReward()) + " $HPUP";
-  var bs = boostState();
-  if(bs.mode === "active"){
-    els.boostBtn.disabled = true;
-    els.boostBtn.classList.add("boosting");
-    els.boostBtn.textContent = "🔥 OVERCLOCKED — " + Math.ceil(bs.left) + "s of 2× left";
-    els.boostFill.style.width = (bs.frac * 100) + "%";
-    els.boostState.innerHTML = "Running at <b>2× hashrate</b> — cooldown starts when it ends";
-  } else if(bs.mode === "cd"){
-    els.boostBtn.disabled = true;
-    els.boostBtn.classList.remove("boosting");
-    els.boostBtn.textContent = "⚡ Overclock — cooling down";
-    els.boostFill.style.width = (bs.frac * 100) + "%";
-    els.boostState.innerHTML = "Recharging — ready again in <b>" + fmtClock(bs.left) + "</b>";
-  } else {
-    els.boostBtn.disabled = false;
-    els.boostBtn.classList.remove("boosting");
-    els.boostBtn.textContent = "⚡ Overclock — 2× hashrate for 30s";
-    els.boostFill.style.width = "0%";
-    els.boostState.textContent = "Ready when you are";
-  }
-  els.stTotal.textContent = fmt(S.totalMined);
-  els.stBlocks.textContent = fmt(S.blocksDone);
-  els.stRate.textContent = fmtRate(hps) + "/s";
-  renderShop(); renderTasks(); renderRank(); renderDaily();
+/* ---------- init ---------- */
+buildWheel();
+els.playerLine.textContent = "#" + S.playerRank + " " + S.playerName;
+els.playerId.textContent = S.playerId;
+var wasRunning = S.session.state === "running";
+finalizeSession();
+if(wasRunning && S.session.state === "done"){
+  setTimeout(function(){ toast("🎁 While you were away, your pup finished digging — claim the reward!"); }, 600);
 }
-
-/* ---------- offline earnings (base rate only — no boost while away) ---------- */
-var pendingOffline = 0;
-(function(){
-  var hps = baseHps();
-  if(hps > 0 && S.lastSeen){
-    var away = Math.min((Date.now() - S.lastSeen) / 1000, OFFLINE_CAP_SEC);
-    if(away > 60){
-      pendingOffline = Math.floor(hps * away);
-      if(pendingOffline > 0){
-        $("modalAmt").textContent = "+" + fmtFull(pendingOffline) + " $HPUP";
-        $("modalWrap").classList.add("show");
-      }
-    }
-  }
-})();
-$("modalBtn").addEventListener("click", function(){
-  if(pendingOffline > 0){ earn(pendingOffline); pendingOffline = 0; }
-  $("modalWrap").classList.remove("show");
-  haptic("success");
-  save(); render();
-});
-
-/* ---------- dig-site sparkles (presentation only) ---------- */
-var SPARK_GLYPHS = ["✨","🪙","#","✦","✨"];
-setInterval(function(){
-  if(document.hidden || currentView !== "mine") return;
-  if(els.digScene.querySelectorAll(".digSpark").length >= 6) return;
-  var sp = document.createElement("div");
-  sp.className = "digSpark";
-  sp.textContent = SPARK_GLYPHS[Math.floor(Math.random() * SPARK_GLYPHS.length)];
-  sp.style.left = (16 + Math.random() * 68) + "%";
-  sp.style.bottom = "16%";
-  sp.style.fontSize = (11 + Math.random() * 9) + "px";
-  sp.style.setProperty("--dx", (Math.random() * 40 - 20).toFixed(0) + "px");
-  els.digScene.appendChild(sp);
-  setTimeout(function(){ sp.remove(); }, 1500);
-}, 700);
-
-/* ---------- main loop: the kennel digs by itself ---------- */
-var lastTick = Date.now();
-setInterval(function(){
-  var now = Date.now();
-  var dt = (now - lastTick) / 1000;
-  lastTick = now;
-  if(dt > 5) dt = 5; /* tab was asleep — offline handler covers real absences */
-  var hps = hashesPerSec();
-  if(hps > 0) earn(hps * dt);
-  render();
-}, 250);
+save();
+renderAll();
+setInterval(function(){ renderDynamic(); }, 500);
 setInterval(save, 5000);
 window.addEventListener("beforeunload", save);
 document.addEventListener("visibilitychange", function(){ if(document.hidden) save(); });
-
-save();
-render();
-})();
-</script>
-
-<script>
-/* decorative ambient particles — mine dust drifting up (presentation only) */
-(function(){
-  var cv = document.getElementById("bgParticles");
-  if(!cv || !cv.getContext) return;
-  var ctx = cv.getContext("2d");
-  var W = 0, H = 0, parts = [], DPR = Math.min(window.devicePixelRatio || 1, 2);
-  function make(init){
-    return {
-      x: Math.random() * W, y: init ? Math.random() * H : H + 8,
-      r: 0.7 + Math.random() * 1.9, s: 9 + Math.random() * 22,
-      ph: Math.random() * Math.PI * 2, ps: 0.2 + Math.random() * 0.5,
-      a: 0.14 + Math.random() * 0.4,
-      gold: Math.random() < 0.78, hash: Math.random() < 0.16
-    };
-  }
-  function init(){
-    W = window.innerWidth; H = window.innerHeight;
-    cv.width = W * DPR; cv.height = H * DPR;
-    cv.style.width = W + "px"; cv.style.height = H + "px";
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    parts = [];
-    var n = Math.max(18, Math.min(46, Math.floor(W * H / 16000)));
-    for(var i = 0; i < n; i++) parts.push(make(true));
-  }
-  var last = performance.now();
-  function tick(now){
-    var dt = Math.min((now - last) / 1000, 0.05); last = now;
-    if(!document.hidden && W > 0){
-      ctx.clearRect(0, 0, W, H);
-      for(var i = 0; i < parts.length; i++){
-        var p = parts[i];
-        p.y -= p.s * dt; p.ph += p.ps * dt;
-        p.x += Math.sin(p.ph) * 0.25;
-        if(p.y < -12){ parts[i] = make(false); continue; }
-        ctx.globalAlpha = p.a * (0.75 + 0.25 * Math.sin(p.ph * 2));
-        if(p.hash){
-          ctx.fillStyle = p.gold ? "#ffcf6b" : "#7ef0dd";
-          ctx.font = "700 " + (8 + p.r * 3).toFixed(0) + "px monospace";
-          ctx.fillText("#", p.x, p.y);
-        } else {
-          ctx.beginPath();
-          ctx.fillStyle = p.gold ? "#ffd977" : "#8fd8ff";
-          ctx.shadowColor = p.gold ? "rgba(240,168,50,.9)" : "rgba(120,200,255,.8)";
-          ctx.shadowBlur = 6;
-          ctx.arc(p.x, p.y, p.r, 0, 6.2832);
-          ctx.fill();
-          ctx.shadowBlur = 0;
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    requestAnimationFrame(tick);
-  }
-  window.addEventListener("resize", init);
-  init();
-  requestAnimationFrame(tick);
 })();
 </script>
 </body>
